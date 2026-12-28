@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_set">Running set</string>
+    <string name="set_running">Set running</string>
+    <string name="count_in_hint">Three louder beeps count you in.</string>
+    <string name="headphone_hint">Your headphone button stops the set too.</string>
+    <string name="done">Done</string>
+    <string name="stopped">Stopped</string>
+    <string name="reps_of">%1$d of %2$d reps</string>
+    <string name="time_limit">Time limit reached</string>
+    <string name="again">Again</string>
+    <string name="stop_title">Stop this set?</string>
+    <string name="stop_text">The beat ends right away.</string>
+    <string name="keep_going">Keep going</string>
+</resources>

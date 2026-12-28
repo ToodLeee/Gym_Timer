@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timing">Timing</string>
+    <string name="count">Count</string>
+    <string name="hold_off">Off</string>
+    <string name="shorter">%1$s shorter</string>
+    <string name="longer">%1$s longer</string>
+    <string name="long_rep">Longer than 8 s: more is not better for growth.</string>
+    <string name="beeps">Beeps</string>
+    <string name="pitch">Pitch</string>
+    <string name="beat">Beat</string>
+    <string name="as_in_sounds">As in Sounds (%1$s)</string>
+    <string name="counted_set">Counted set</string>
+    <string name="endless">Endless</string>
+    <string name="reps">Reps</string>
+    <string name="fewer_reps">Fewer reps</string>
+    <string name="more_reps">More reps</string>
+    <string name="more">More</string>
+    <string name="first_move">First move</string>
+    <string name="first_lower">Lower</string>
+    <string name="first_lift">Lift</string>
+    <string name="extra_push">Extra push time, last 3 reps</string>
+    <string name="off">Off</string>
+    <string name="name">Name</string>
+    <string name="muscle_group">Muscle group</string>
+    <string name="cues">Cues</string>
+    <string name="voice">Voice</string>
+    <string name="hear_one_rep">Hear one rep</string>
+    <string name="word_title">Word for this phase</string>
+    <string name="reset_title">Back to the original values?</string>
+    <string name="reset_text">Your changes to “%1$s” are lost.</string>
+</resources>

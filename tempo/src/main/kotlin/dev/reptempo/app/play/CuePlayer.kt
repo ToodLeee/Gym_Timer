@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioTimestamp
 import android.media.AudioTrack
 import android.os.Process
+import android.util.Log
 import kotlin.concurrent.thread
 
 interface Player {
@@ -21,13 +22,14 @@ class CuePlayer : Player {
     private class Stream(val track: AudioTrack) {
         @Volatile var stopped = false
         @Volatile var written = 0L
+        val startedNs = System.nanoTime()
         val stamp = AudioTimestamp()
     }
 
     @Volatile private var current: Stream? = null
 
-    /** Gaps since play(). */
-    val underruns: Int get() = current?.track?.let { runCatching { it.underrunCount }.getOrNull() } ?: 0
+    /** Where the last stream came to its end. Without it, a finished set would show its countdown again for a moment. */
+    private var endMs = 0
 
     @Synchronized override fun play(next: () -> ShortArray?, onEnd: () -> Unit) {
         stop()
@@ -40,6 +42,7 @@ class CuePlayer : Player {
         track.startThresholdInFrames = CHUNK   // don't wait for a full buffer: a single beep is shorter than that
         val stream = Stream(track)
         current = stream
+        endMs = 0
         track.play()
         thread(name = "beat") {
             Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
@@ -61,26 +64,31 @@ class CuePlayer : Player {
             }
         }
         if (stream.stopped) return false
-        stream.track.stop()   // plays what is left in the buffer
+        // Not AudioTrack.stop(): that sets the position back to 0 while the rest is still being played.
+        // The silence after the end keeps the output busy until then.
+        stream.track.write(ShortArray(3 * CHUNK), 0, 3 * CHUNK)
         val deadline = System.nanoTime() + 3_000_000_000
         while (!stream.stopped && heard(stream) < stream.written && System.nanoTime() < deadline) Thread.sleep(10)
+        // For checking the beat with adb logcat: both times have to agree, apart from the moment the output needs to start.
+        Log.i("RepTempo", "played ${stream.written / PER_MS} ms in ${(System.nanoTime() - stream.startedNs) / 1_000_000} ms, gaps: ${stream.track.underrunCount}")
         return !stream.stopped
     }
 
     private fun release(stream: Stream) = synchronized(this) {
+        if (current === stream) { endMs = (heard(stream) / PER_MS).toInt(); current = null }
         stream.stopped = true
-        if (current === stream) current = null
         stream.track.release()
     }
 
     @Synchronized override fun stop() {
         val stream = current ?: return
         current = null
+        endMs = 0
         stream.stopped = true
         runCatching { stream.track.pause(); stream.track.flush() }   // this also wakes up the writing thread
     }
 
-    @Synchronized override fun positionMs(): Int = current?.let { (heard(it) / PER_MS).toInt() } ?: 0
+    @Synchronized override fun positionMs(): Int = current?.let { (heard(it) / PER_MS).toInt() } ?: endMs
 
     private fun heard(stream: Stream): Long = synchronized(this) {
         if (stream.stopped) return 0

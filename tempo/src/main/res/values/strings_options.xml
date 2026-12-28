@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sounds_mean">What the sounds mean</string>
+    <string name="volume">Volume</string>
+    <string name="mean_get_ready">Get ready</string>
+    <string name="mean_get_ready_how">counts you in</string>
+    <string name="mean_lower">Lower</string>
+    <string name="mean_lower_how">one long, low</string>
+    <string name="mean_hold">Hold</string>
+    <string name="mean_hold_how">one short, middle</string>
+    <string name="mean_lift">Lift</string>
+    <string name="mean_lift_how">two beeps, high</string>
+    <string name="mean_rep_done">Rep done</string>
+    <string name="mean_rep_done_how">three quick ticks</string>
+    <string name="mean_two_left">Two left</string>
+    <string name="mean_two_left_how">two bells</string>
+    <string name="mean_last_one">Last one</string>
+    <string name="mean_last_one_how">one bell</string>
+    <string name="mean_set_done">Set done</string>
+    <string name="mean_set_done_how">short melody</string>
+    <string name="group_set">Set</string>
+    <string name="group_during">During a set</string>
+    <string name="group_design">Design</string>
+    <string name="reset_all">Reset all settings</string>
+    <string name="reset_all_title">Reset all settings?</string>
+    <string name="reset_all_text">Sounds and Settings go back to how they were at first. Your exercises stay as they are.</string>
+</resources>
