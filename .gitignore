@@ -19,3 +19,8 @@ log.txt
 *.jks
 *.keystore
 keystore.properties
+
+# Source material the plans came from
+/Rep Tempo.zip
+/beeps-*.mp3
+/build.log

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only the window behind Compose. The three designs live in the module :design. -->
+    <style name="Theme.RepTempo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+    <color name="window_background">#0D0F12</color>
+    <color name="icon_background">#0D0F12</color>
+</resources>

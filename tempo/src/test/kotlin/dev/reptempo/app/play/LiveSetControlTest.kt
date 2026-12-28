@@ -1,0 +1,85 @@
+package dev.reptempo.app.play
+
+import dev.reptempo.app.data.Repo
+import dev.reptempo.app.domain.*
+import kotlin.test.*
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
+
+class LiveSetControlTest {
+    @get:Rule val dir = TemporaryFolder()
+    private val repo by lazy { Repo(dir.root) }
+
+    private val player = object : Player {
+        var next: (() -> ShortArray?)? = null; var onEnd = {}; var ms = 0; var plays = 0
+        override fun play(next: () -> ShortArray?, onEnd: () -> Unit) { this.next = next; this.onEnd = onEnd; plays++ }
+        override fun stop() { next = null }
+        override fun positionMs() = ms
+    }
+    private val focus = object : Focus { var held = false; override fun request() { held = true }; override fun release() { held = false } }
+    private val service = object : ServiceSwitch {
+        var ready: (() -> Unit)? = null; var on = false
+        override fun start(exercise: Exercise, settings: Settings, onReady: () -> Unit) { ready = onReady; on = true }
+        override fun stop() { on = false }
+    }
+    private val noVoice = object : VoiceFiles { override fun folders() = emptyList<String>(); override fun open(path: String) = error(path) }
+    private fun control(files: VoiceFiles = noVoice) = LiveSetControl(repo, player, focus, service, files) { it() }
+    private fun started(id: String = "bench-press", files: VoiceFiles = noVoice) = control(files).apply { start(id); service.ready!!() }
+    private fun assertEnded(c: LiveSetControl, reached: Boolean) {
+        assertEquals(reached, (c.state.value as SetState.Ended).reachedTarget); assertNull(player.next); assertFalse(focus.held); assertFalse(service.on)
+    }
+
+    @Test fun playsOnlyOnceTheServiceIsInTheForeground() {
+        val c = control(); c.start("dip")
+        assertIs<SetState.Running>(c.state.value); assertNull(player.next); assertTrue(service.on)
+        service.ready!!()
+        assertNotNull(player.next); assertTrue(focus.held); assertEquals("dip", repo.settings.value.lastExerciseId)
+    }
+    @Test fun stoppedBeforeTheServiceIsUp() { val c = control(); c.start("dip"); c.stop(); service.ready!!(); assertNull(player.next); assertEnded(c, false) }
+    @Test fun musicUnchanged() { repo.setSettings(Settings(music = Music.UNCHANGED)); started(); assertFalse(focus.held); assertNotNull(player.next) }
+    @Test fun focusLost() { val c = started(); c.focusLost(); assertEnded(c, false) }
+    @Test fun phoneRings() { val c = started(); c.phoneRings(); assertEnded(c, false) }
+    @Test fun unplugged() { val c = started(); c.unplugged(); assertEnded(c, false) }
+    @Test fun unpluggedButKeepsGoing() { repo.setSettings(Settings(stopWhenUnplugged = false)); val c = started(); c.unplugged(); assertIs<SetState.Running>(c.state.value) }
+    @Test fun targetReached() { val c = started(); player.onEnd(); player.next = null; assertEnded(c, true); assertEquals(8, (c.state.value as SetState.Ended).reps) }
+    @Test fun stopCountsTheReps() { val c = started(); player.ms = 10_500 + 2 * 6000 + 100; c.stop(); assertEnded(c, false); assertEquals(2, (c.state.value as SetState.Ended).reps) }
+
+    @Test fun startDuringASet() {
+        val c = started(); val old = player.onEnd
+        c.start("dip"); service.ready!!()
+        assertEquals("dip", (c.state.value as SetState.Running).exercise.id); assertEquals(2, player.plays)
+        old(); assertIs<SetState.Running>(c.state.value)   // the late end of the first set changes nothing
+    }
+
+    @Test fun changesCountFromTheNextSet() {
+        started()
+        repo.save(repo.find("bench-press")!!.copy(lower = 8)); repo.setSettings(repo.settings.value.copy(countdownSec = 30))
+        val lengths = generateSequence { player.next!!() }.map { it.size / 48 }.toList()
+        assertEquals(listOf(500, 10_000) + List(7) { 6000 } + 6500, lengths)
+    }
+
+    @Test fun previewsAreIgnoredDuringASet() {
+        val c = started(); c.preview(catalog[1], Settings()); c.hear(soundsOf(Meaning.LIFT, Settings())); c.quiet()
+        assertEquals(1, player.plays); assertNotNull(player.next)
+    }
+    @Test fun previewPlaysOneRep() {
+        val c = control(); c.preview(catalog[0], Settings())
+        assertEquals(6500 * 48, player.next!!()!!.size); assertNull(player.next!!()); player.onEnd(); assertFalse(focus.held); assertIs<SetState.Idle>(c.state.value)
+    }
+
+    @Test fun headphoneButton() {
+        val c = control()
+        assertFalse(c.headphoneButton(null)); assertTrue(c.headphoneButton("dip")); assertIs<SetState.Running>(c.state.value)
+        assertTrue(c.headphoneButton(null)); assertIs<SetState.Ended>(c.state.value)
+        repo.setSettings(Settings(headphoneButton = false)); assertFalse(c.headphoneButton("dip")); assertIs<SetState.Ended>(c.state.value)
+    }
+
+    @Test fun aVoiceThatIsGoneMeansBeeps() {
+        repo.setSettings(Settings(voice = "gone", cues = Cues.VOICE))
+        val c = started(); assertNull((c.state.value as SetState.Running).settings.voice); assertTrue(generateSequence { player.next!!() }.count() == 10)
+    }
+    @Test fun aSetWithAVoice() {
+        repo.setSettings(Settings(voice = "test", cues = Cues.BOTH))
+        started(files = TestVoice()); assertEquals(10, generateSequence { player.next!!() }.count())
+    }
+}
