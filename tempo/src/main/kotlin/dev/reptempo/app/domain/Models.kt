@@ -8,7 +8,7 @@ enum class FirstMove { LOWER, LIFT }
 /** Without a voice always BEEPS. */
 enum class Cues { BEEPS, VOICE, BOTH }
 enum class Beat { HALF_SECOND, SECOND, OFF }
-enum class Pitch { FOLLOWS_WEIGHT, CLIMBS_TO_TURN, STEADY }
+enum class Pitch { FOLLOWS_WEIGHT, CLIMBS_TO_TURN, FALLS_TO_TURN, STEADY }
 enum class ToneHeight { LOW, MEDIUM, HIGH }
 enum class Music { TURNED_DOWN, UNCHANGED }
 
@@ -25,7 +25,7 @@ enum class Music { TURNED_DOWN, UNCHANGED }
 )
 
 @Serializable data class Settings(
-    val pitch: Pitch = Pitch.STEADY, val toneHeight: ToneHeight = ToneHeight.MEDIUM,
+    val pitch: Pitch = Pitch.FOLLOWS_WEIGHT, val toneHeight: ToneHeight = ToneHeight.MEDIUM,
     val beat: Beat = Beat.HALF_SECOND, val lastRepBells: Boolean = true,
     /** Percent, 10 to 100. */
     val beatVolume: Int = 50, val signalVolume: Int = 100,

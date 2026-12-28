@@ -22,14 +22,14 @@ private fun switch(label: String, group: OptionGroup, read: (Settings) -> Boolea
 private fun percent(label: String, read: (Settings) -> Int, needsVoice: Boolean = false, write: (Settings, Int) -> Settings) =
     Option(label, OptionGroup.VOLUME, Kind.PERCENT, percents.map { "$it %" }, { percents.indexOf(read(it)).coerceAtLeast(0) }, { s, i -> write(s, percents[i]) }, needsVoice)
 
-val pitchNames = listOf("Follows the weight", "Climbs to the turn", "Steady")
+val pitchNames = listOf("Follows the weight", "Rising", "Falling", "Steady")
 val beatNames = listOf("Every 0.5 s", "Every 1 s", "Off")
 val cueNames = listOf("Beeps", "Voice", "Both")
 private val countdowns = listOf(5, 10, 15, 20, 30)
 private val limits = listOf(15, 30, 60, null)
 
 fun soundOptions(voices: List<VoiceInfo>): List<Option> = listOf(
-    Option("Pitch", OptionGroup.BEEPS, Kind.PICK, pitchNames, { it.pitch.ordinal }, { s, i -> s.copy(pitch = Pitch.entries[i]) }),
+    Option("Pitch of the beat", OptionGroup.BEEPS, Kind.PICK, pitchNames, { it.pitch.ordinal }, { s, i -> s.copy(pitch = Pitch.entries[i]) }),
     Option("Tone height", OptionGroup.BEEPS, Kind.PICK, listOf("Low", "Medium", "High"), { it.toneHeight.ordinal }, { s, i -> s.copy(toneHeight = ToneHeight.entries[i]) }),
     Option("Beat", OptionGroup.BEEPS, Kind.PICK, beatNames, { it.beat.ordinal }, { s, i -> s.copy(beat = Beat.entries[i]) }),
     switch("Bells for the last two", OptionGroup.BEEPS, { it.lastRepBells }) { s, on -> s.copy(lastRepBells = on) },

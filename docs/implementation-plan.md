@@ -2,7 +2,7 @@
 
 > **What was built differently (28 December 2026)**
 >
-> - **Sounds:** no slides in pitch. The table in `tempo-design.md` is up to date; the pictures in `screens/` still name the old sounds. Default pitch is *Steady*.
+> - **Sounds:** one clear beep per motion, without a slide in pitch. The beat between them follows the weight; *Falling* was added as a fourth choice. The table in `tempo-design.md` is up to date; the pictures in `screens/` still name the old sounds.
 > - **Project:** `Gym_Timer` itself is the project folder, and version 1 is on the branch `version-1` instead of one branch per task.
 > - **Left out because nothing needed them:** navigation-compose, `FakeSetControl` and the sound test screen.
 > - **Added:** the `WAKE_LOCK` permission, so that the beat goes on with the screen off, and `close()` and `quiet()` in `SetControl`.

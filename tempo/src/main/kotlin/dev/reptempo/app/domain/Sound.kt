@@ -14,8 +14,8 @@ sealed interface Say {
 enum class Move { LOWER, HOLD, LIFT }
 
 /**
- * Every kind of sound. No tone changes its pitch while it sounds. Number and length carry the meaning:
- * one long tone is lower, one shorter tone is hold, two tones are lift, three quick ticks end a rep.
+ * Every kind of sound. No tone changes its pitch while it sounds. One beep per motion, the same in every exercise:
+ * long and low is lower, short and in the middle is hold, long and high is lift. Three quick ticks end a rep.
  */
 sealed interface Sound {
     /** [quiet]: during the countdown */
@@ -38,9 +38,8 @@ fun Sound.notes(): List<Note> = when (this) {
     is Sound.Beat -> listOf(Note(0, 50, hz))
     is Sound.CountIn -> listOf(Note(0, 160, hz))
     is Sound.Turn -> when (move) {
-        Move.LOWER -> listOf(Note(0, 400, hz))
+        Move.LOWER, Move.LIFT -> listOf(Note(0, 400, hz))
         Move.HOLD -> listOf(Note(0, 200, hz))
-        Move.LIFT -> listOf(Note(0, 130, hz), Note(210, 130, hz))
     }
     is Sound.RepDone -> List(3) { Note(it * 85, 45, hz) }
     is Sound.Bells -> if (count == 1) listOf(Note(0, 440, hz)) else List(count) { Note(it * 220, 220, hz) }

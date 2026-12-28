@@ -55,7 +55,7 @@ The studies were found through PubMed and web search.
 
 ## How a set runs
 
-A signal tells you to change direction: one long tone to lower, one short tone to hold, two tones to lift. Soft beeps every half second tell you how far along you are.
+A signal tells you to change direction: one long low beep to lower, one short middle beep to hold, one long high beep to lift. They are the same in every exercise. Soft beeps every half second tell you how far along you are.
 
 *Diagram: Signals mark the turns, short beeps keep the beat (one bench press rep · 4 phases, a beep every half second)*
 
@@ -78,7 +78,7 @@ three quick ticks, rep done
 
 1. Pick the exercise. The app shows its saved timing and your last rep target.
 2. Press **Start**, or the button on your headphones while the app is open. A countdown of 10 seconds gives you time to settle in. Three louder beeps count you in.
-3. The first signal starts rep one. For exercises that begin with the lift, such as pull-ups, that is the double tone for pull.
+3. The first signal starts rep one. For exercises that begin with the lift, such as pull-ups, that is the high beep for pull.
 4. Three quick ticks close each rep. When two reps are left you hear two bells instead, and before the final one a single bell.
 5. At your target three rising tones end the set, and the app stops.
 
@@ -88,16 +88,16 @@ three quick ticks, rep done
 
 ## What each sound means
 
-Version 1 works with beeps alone. Each sound differs in more than one way (number of tones, length, height), so you don’t have to compare pitches to understand it.
+Version 1 works with beeps alone. Each sound differs in more than one way (length, height, number of tones), so you don’t have to compare pitches to understand it.
 
 ### The sounds
 
 | Meaning | Sound | How to remember it |
 | --- | --- | --- |
 | Get ready | a quiet beep every second, then three louder ones | like the start of a race |
-| Lower now | one long, low tone (0.4 s) | long and low, like the way down |
-| Hold now | one short, middle tone (0.2 s) | one tone: stay |
-| Lift now | two high tones | two tones: go |
+| Lower now (eccentric) | one long, low beep (0.4 s) | low: down |
+| Hold now (pause) | one short, middle beep (0.2 s) | in between: stay |
+| Lift now (concentric) | one long, high beep (0.4 s) | high: up |
 | Keep going | short, soft beep every 0.5 s | the beat |
 | Rep done | three quick ticks |  |
 | Two reps left | two bells | as many bells as reps |
@@ -110,11 +110,12 @@ The Sounds tab has a button for each meaning, so you can learn them in a minute.
 
 ### Hearing the turning point coming
 
-Three pitch options, for all exercises or for a single one:
+Four pitch options, for all exercises or for a single one:
 
-- **Follows the weight:** the beeps get lower as the weight goes down and higher as it goes up. The lowest note is always the bottom and the highest is always the top, so after a few sets you know both by ear.
-- **Climbs to the turn:** the beeps rise until the next turning point, whichever way the weight moves, then start low again.
-- **Steady** (default): every beep has the same pitch. Only the signals stand out.
+- **Follows the weight** (default): the beeps get lower as the weight goes down and higher as it goes up. The lowest note is always the bottom and the highest is always the top, so after a few sets you know both by ear.
+- **Rising:** the beeps rise until the next turning point, whichever way the weight moves, then start low again.
+- **Falling:** the same the other way round, falling until the next turning point.
+- **Steady:** every beep has the same pitch. Only the signals stand out.
 
 ### Spoken cues, after version 1
 
@@ -259,7 +260,7 @@ Everything can be changed in the app. A change counts from the next set. The opt
 
 | Option | Choices | Default |
 | --- | --- | --- |
-| Pitch of the beeps | follows the weight, climbs to the turn, steady | steady |
+| Pitch of the beeps | follows the weight, rising, falling, steady | follows the weight |
 | Tone height | low, medium, high | medium |
 | Beat | every 0.5 s, every 1 s, off | every 0.5 s |
 | Bells for the last two reps | on, off | on |
@@ -326,7 +327,7 @@ The implementation plan builds on these decisions.
 
 | Question | Decision |
 | --- | --- |
-| Sound of version 1 | Beeps only, one clear sound per meaning. Clean tones without any slide in pitch; the meaning is in their number and length |
+| Sound of version 1 | Beeps only, one clear sound per meaning. One beep per motion, without any slide in pitch; the soft beat follows the weight |
 | Voices | After version 1. The app is prepared; a voice only needs its files added |
 | Start of a counted set | 10 seconds of countdown |
 | Last two reps | Two bells, then one bell, only in a counted set |

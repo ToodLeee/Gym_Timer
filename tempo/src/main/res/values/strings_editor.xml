@@ -7,7 +7,7 @@
     <string name="longer">%1$s longer</string>
     <string name="long_rep">Longer than 8 s: more is not better for growth.</string>
     <string name="beeps">Beeps</string>
-    <string name="pitch">Pitch</string>
+    <string name="pitch">Pitch of the beat</string>
     <string name="beat">Beat</string>
     <string name="as_in_sounds">As in Sounds (%1$s)</string>
     <string name="counted_set">Counted set</string>

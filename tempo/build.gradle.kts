@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -16,6 +18,23 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1"
+    }
+    // The key stays outside of Git. Without it a release can still be built and tried, signed like a debug version.
+    val keyFile = rootProject.file("keystore.properties")
+    if (keyFile.exists()) signingConfigs.create("release") {
+        val key = Properties().apply { keyFile.inputStream().use(::load) }
+        storeFile = rootProject.file(key.getProperty("storeFile"))
+        storePassword = key.getProperty("storePassword")
+        keyAlias = key.getProperty("keyAlias")
+        keyPassword = key.getProperty("keyPassword")
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

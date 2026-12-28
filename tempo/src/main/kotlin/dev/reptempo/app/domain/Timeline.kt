@@ -168,6 +168,7 @@ private class Writer(val e: Exercise, val s: Settings, val clipMs: (Say) -> Int)
             Event(start + t, Sound.Beat(when (e.pitch!!) {
                 Pitch.FOLLOWS_WEIGHT -> s.lowHz * 2.0.pow(phase.from + (phase.to - phase.from) * part)
                 Pitch.CLIMBS_TO_TURN -> s.lowHz * 2.0.pow(part)
+                Pitch.FALLS_TO_TURN -> s.lowHz * 2.0.pow(1 - part)
                 Pitch.STEADY -> s.lowHz * FIFTH
             }))
         }

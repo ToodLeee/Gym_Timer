@@ -9,7 +9,7 @@
     <string name="mean_hold">Hold</string>
     <string name="mean_hold_how">one short, middle</string>
     <string name="mean_lift">Lift</string>
-    <string name="mean_lift_how">two beeps, high</string>
+    <string name="mean_lift_how">one long, high</string>
     <string name="mean_rep_done">Rep done</string>
     <string name="mean_rep_done_how">three quick ticks</string>
     <string name="mean_two_left">Two left</string>

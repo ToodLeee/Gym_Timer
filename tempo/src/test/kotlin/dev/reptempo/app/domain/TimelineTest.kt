@@ -23,24 +23,35 @@ class TimelineTest {
         assertEquals((0..5500 step 500).toList(), r.events.map { it.atMs })
         assertEquals(listOf(Triple(0, Move.LOWER, 660.0), Triple(2500, Move.HOLD, 990.0), Triple(3500, Move.LIFT, 1320.0)), turns(r))
         assertIs<RepDone>(r.events.first { it.atMs == 5000 }.sound)
-        assertEquals(List(8) { 990.0 }, beatHz(r))
     }
 
     @Test fun beatPitches() {
         val follows = listOf(1149.1, 1000.4, 870.9, 758.1, 660.0, 831.5, 1047.7, 1320.0)
-        beatHz(rep(1, bench, Settings(pitch = Pitch.FOLLOWS_WEIGHT))).zip(follows).forEach { (a, b) -> assertEquals(b, a, 0.1) }
+        // Without any setting: down with the weight and up again.
+        beatHz(rep(1, bench)).zip(follows).forEach { (a, b) -> assertEquals(b, a, 0.1) }
         val climbs = beatHz(rep(1, bench, Settings(pitch = Pitch.CLIMBS_TO_TURN)))
         assertTrue(climbs.take(4).zipWithNext().all { (a, b) -> b > a }); assertTrue(climbs[4] < climbs[3] || climbs[5] < climbs[3])
+        val falls = beatHz(rep(1, bench, Settings(pitch = Pitch.FALLS_TO_TURN)))
+        assertTrue(falls.take(4).zipWithNext().all { (a, b) -> b < a }); assertTrue(falls.slice(5..6).zipWithNext().all { (a, b) -> b < a }); assertTrue(falls[5] > falls[3])
+        assertEquals(List(8) { 990.0 }, beatHz(rep(1, bench, Settings(pitch = Pitch.STEADY))))
     }
 
     /** What makes the sounds clean: apart from the melody at the end, each one keeps its pitch. */
     @Test fun noSoundChangesItsPitch() = sections(bench).flatMap { it.events }.map { it.sound }.filter { it !is SetDone }
         .forEach { assertEquals(1, it.notes().map(Note::hz).toSet().size, "$it") }
 
-    @Test fun numberAndLengthTellTheSignalsApart() {
-        val shapes = listOf(Meaning.LOWER, Meaning.HOLD, Meaning.LIFT, Meaning.REP_DONE, Meaning.TWO_LEFT, Meaning.LAST_ONE, Meaning.SET_DONE)
-            .map { m -> soundsOf(m, Settings()).single().sound.notes().map { it.lengthMs } }
-        assertEquals(shapes.size, shapes.toSet().size)
+    /** One clear beep to lower, one to hold, one to lift, and the same three in every exercise. */
+    @Test fun oneBeepPerMotion() {
+        val beeps = listOf(Meaning.LOWER, Meaning.HOLD, Meaning.LIFT).associate { m -> (soundsOf(m, Settings()).single().sound as Turn).let { it.move to it } }
+        beeps.values.forEach { assertEquals(1, it.notes().size, "$it") }
+        assertEquals(3, beeps.values.map { it.hz }.toSet().size)
+        assertTrue(beeps.values.all { it.lengthMs(clip) >= 4 * Sound.Beat(660.0).lengthMs(clip) })
+        catalog.forEach { e -> turns(rep(1, e)).forEach { (_, move, hz) -> assertEquals(beeps[move]!!.hz, hz, e.name) } }
+    }
+
+    @Test fun allMeaningsSoundDifferent() {
+        val sounds = Meaning.entries.map { m -> soundsOf(m, Settings()).map { it.sound.notes() } }
+        assertEquals(sounds.size, sounds.toSet().size)
     }
 
     @Test fun bellsCountTheRepsLeft() {
