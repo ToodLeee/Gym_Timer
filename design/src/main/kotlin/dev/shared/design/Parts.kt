@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -277,7 +279,11 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
         if (look.deco) Rule(Color(Theme.tokens.main), Modifier.fillMaxWidth()) else Box(Modifier.fillMaxWidth().height(1.dp).background(look.outline))
         Row(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)).widthIn(max = 480.dp).fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 9.dp), Arrangement.spacedBy(8.dp)) {
-            tabs.forEachIndexed { i, tab -> Segment(tab, i == selected, Modifier.weight(1f)) { onSelect(i) } }
+            // At the largest font sizes a tab name would break in the middle of the word.
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.2f))) {
+                tabs.forEachIndexed { i, tab -> Segment(tab, i == selected, Modifier.weight(1f)) { onSelect(i) } }
+            }
         }
     }
 }
@@ -329,7 +335,7 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
     val times = Regex("""[\d.]+ (min|s)\b( [\d.]+ s\b)?""").findAll(text).toList()
     Box(Modifier.fillMaxWidth().surface(look.button, look.summary).padding(horizontal = 16.dp, vertical = 12.dp), if (look.deco) Alignment.Center else Alignment.CenterStart) {
         Text(buildAnnotatedString {
-            append(text)
+            append(text.replace(Regex("""(?<=\d) (?=s\b|min\b)"""), "\u00A0"))   // a number stays with its unit
             times.forEach { addStyle(SpanStyle(if (it === times.last()) look.summaryTotal else look.summaryNumber, fontWeight = FontWeight.ExtraBold), it.range.first, it.range.last + 1) }
         }, color = look.onSummary, style = wordStyle(16f, FontWeight.Medium, false), textAlign = if (look.deco) TextAlign.Center else null)
     }

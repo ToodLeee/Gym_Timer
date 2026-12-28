@@ -1,5 +1,14 @@
 # Rep Tempo: implementation plan
 
+> **What was built differently (28 December 2026)**
+>
+> - **Sounds:** no slides in pitch. The table in `tempo-design.md` is up to date; the pictures in `screens/` still name the old sounds. Default pitch is *Steady*.
+> - **Project:** `Gym_Timer` itself is the project folder, and version 1 is on the branch `version-1` instead of one branch per task.
+> - **Left out because nothing needed them:** navigation-compose, `FakeSetControl` and the sound test screen.
+> - **Added:** the `WAKE_LOCK` permission, so that the beat goes on with the screen off, and `close()` and `quiet()` in `SetControl`.
+> - **Sideways:** the status bar is hidden during a set.
+> - **Open:** Task 16 (signing and release) and everything that needs a real phone with headphones.
+
 **Goal:** an Android app that times every phase of a rep with beeps that each have one clear meaning, counts the reps, and runs endlessly on request. Voices come after version 1. The app is ready for them, so that adding one means adding a folder of files.
 
 **Test device:** Galaxy Tab S10 FE first. The Galaxy S25 Ultra gets the finished app in Task 16.

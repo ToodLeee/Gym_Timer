@@ -62,13 +62,16 @@ import dev.shared.design.Words
     }
 }
 
+/** Nothing scrolls behind the clock. */
+@Composable fun Modifier.belowStatusBar() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+
 /** One centered, scrolling column of at most 480 dp. [bottom] stays in place below it. */
 @Composable fun Page(
     title: String, onBack: (() -> Unit)? = null, action: @Composable RowScope.() -> Unit = {}, bottom: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
-) = Column(Modifier.fillMaxSize().background(Color(Theme.tokens.background)).imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+) = Column(Modifier.fillMaxSize().background(Color(Theme.tokens.background)).belowStatusBar().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-        .windowInsetsPadding(WindowInsets.safeDrawing.only(if (bottom == null) WindowInsetsSides.Horizontal + WindowInsetsSides.Vertical else WindowInsetsSides.Horizontal + WindowInsetsSides.Top)),
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(if (bottom == null) WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom else WindowInsetsSides.Horizontal)),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp)) {
             TitleRow(title, onBack, action)

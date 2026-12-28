@@ -2,6 +2,7 @@ package dev.reptempo.app
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -11,7 +12,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.reptempo.app.play.SetState
 import dev.reptempo.app.play.isHeadphoneButton
@@ -34,10 +37,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by app.repo.settings.collectAsStateWithLifecycle()
             val state by app.control.state.collectAsStateWithLifecycle()
-            LaunchedEffect(settings.design, state is SetState.Idle) {
+            val sideways = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+            LaunchedEffect(settings.design, state is SetState.Idle, sideways) {
                 val t = tokensFor(settings.design)
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = isLight(if (state is SetState.Idle) t.background else t.activeBackground)
+                    // Sideways every line counts, and in Deco no icon color would suit both halves.
+                    if (sideways && state !is SetState.Idle) hide(WindowInsetsCompat.Type.statusBars()) else show(WindowInsetsCompat.Type.statusBars())
                     isAppearanceLightNavigationBars = isLight(if (state is SetState.Idle) t.card else t.activeBackground)
                 }
             }

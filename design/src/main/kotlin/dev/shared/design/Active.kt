@@ -49,9 +49,9 @@ import kotlin.math.sin
     // The words are huge already. Without this limit the largest font size would push Stop off the screen.
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.15f))) {
         val sun = if (look.deco) Modifier.clipToBounds().drawBehind { rays(RAY) } else Modifier
-        val top = @Composable { modifier: Modifier ->
+        val top = @Composable { modifier: Modifier, inset: Modifier ->
             CompositionLocalProvider(LocalContentColor provides Color(t.activeText)) {
-                Box(modifier.background(Color(t.activeBackground)).then(sun), Alignment.TopCenter) {
+                Box(modifier.background(Color(t.activeBackground)).then(sun).then(inset), Alignment.TopCenter) {
                     Column(Modifier.widthIn(max = 480.dp).fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally, upper)
                 }
             }
@@ -66,10 +66,10 @@ import kotlin.math.sin
         }
         val insets = WindowInsets.safeDrawing
         if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) Row(Modifier.fillMaxSize()) {
-            Column(Modifier.weight(1f).fillMaxHeight().background(Color(t.activeBackground)).windowInsetsPadding(insets.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))) { top(Modifier.fillMaxSize()) }
+            top(Modifier.weight(1f).fillMaxHeight(), Modifier.windowInsetsPadding(insets.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)))
             Column(Modifier.weight(1f).fillMaxHeight().background(look.lower).windowInsetsPadding(insets.only(WindowInsetsSides.Vertical + WindowInsetsSides.End))) { bottom(Modifier.fillMaxSize(), true) }
-        } else Column(Modifier.fillMaxSize().background(Color(t.activeBackground)).windowInsetsPadding(insets.only(WindowInsetsSides.Top))) {
-            top(Modifier.weight(1.05f).fillMaxWidth())
+        } else Column(Modifier.fillMaxSize()) {
+            top(Modifier.weight(1.14f).fillMaxWidth(), Modifier.windowInsetsPadding(insets.only(WindowInsetsSides.Top)))
             Column(Modifier.weight(1f).background(look.lower).windowInsetsPadding(insets.only(WindowInsetsSides.Bottom))) { bottom(Modifier.fillMaxSize(), false) }
         }
     }
@@ -96,7 +96,8 @@ val lowerQuiet: Color @Composable get() = Theme.look.lowerQuiet
     val quiet = if (look.deco) Color(t.main) else Color(t.activeQuiet)
     Column(Modifier.fillMaxWidth().then(frame), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
         if (above != null) Words(above, size = 32, display = !look.deco, color = if (look.deco) quiet else Color(t.activeText), align = TextAlign.Center)
-        FitWords(text, largest, 48, if (look.deco) Color(t.text) else Color(t.activeText), TextAlign.Center)
+        // The lines around it get their room first.
+        Box(Modifier.weight(1f, fill = false)) { FitWords(text, largest, 48, if (look.deco) Color(t.text) else Color(t.activeText), TextAlign.Center) }
         if (below != null) Words(below, size = 22, color = quiet, align = TextAlign.Center)
     }
 }
@@ -104,14 +105,14 @@ val lowerQuiet: Color @Composable get() = Theme.look.lowerQuiet
 /** Without the empty space that a font keeps above and below its letters: in huge words that is a lot. */
 private val tight = TextStyle(lineHeight = 0.96.em, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None))
 
-/** One line, as large as fits between [largest] and [smallest]. */
+/** One line, as large as the width and the height allow, between [largest] and [smallest]. */
 @Composable fun FitWords(text: String, largest: Int, smallest: Int, color: Color, align: TextAlign, display: Boolean = true, hideIfTooSmall: Boolean = false) =
     BoxWithConstraints(Modifier.fillMaxWidth(), if (align == TextAlign.Center) Alignment.Center else Alignment.CenterStart) {
         val measurer = rememberTextMeasurer()
         val sizes = largest downTo smallest step if (largest > 40) 4 else 1
-        val styles = sizes.map { wordStyle(it.toFloat(), FontWeight.Bold, display) }
-        val fits = styles.firstOrNull { measurer.measure(text, it, softWrap = false).size.width <= constraints.maxWidth }
-        if (fits != null || !hideIfTooSmall) Text(text, color = color, style = (fits ?: styles.last()).let { if (largest > 40) it.merge(tight) else it }, textAlign = align, softWrap = fits == null)
+        val styles = sizes.map { size -> wordStyle(size.toFloat(), FontWeight.Bold, display).let { if (largest > 40) it.merge(tight) else it } }
+        val fits = styles.firstOrNull { measurer.measure(text, it, softWrap = false).size.let { s -> s.width <= constraints.maxWidth && s.height <= constraints.maxHeight } }
+        if (fits != null || !hideIfTooSmall) Text(text, color = color, style = fits ?: styles.last(), textAlign = align, softWrap = fits == null)
     }
 
 /** One mark per rep or second, filled up to the current one. [lower]: on the lower half of the screen. */

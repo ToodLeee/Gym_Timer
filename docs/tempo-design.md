@@ -14,7 +14,7 @@ You start a set, put the phone down, and the sound does the counting. It tells y
 - Mark each turning point with a sound that differs from the beat, so you can train with your eyes closed.
 - Come with 40 exercises whose timings and cue words are already set, all of them changeable.
 - Give every moment its own sound, so you know what to do without a voice.
-- Let you hear the turning point coming, through beeps that change pitch.
+- Tell you every change of direction with one clean, unmistakable sound.
 - Count the reps, ring bells before the last two and end the set at your target.
 - Keep the beat with the screen off and with music playing.
 - Look like the alarm app, in Signal, Night and Deco.
@@ -55,9 +55,9 @@ The studies were found through PubMed and web search.
 
 ## How a set runs
 
-A long tone tells you to change direction. Short beeps every half second tell you how far along you are.
+A signal tells you to change direction: one long tone to lower, one short tone to hold, two tones to lift. Soft beeps every half second tell you how far along you are.
 
-*Diagram: Long tones mark the turns, short beeps keep the beat (one bench press rep · 4 phases, a beep every half second)*
+*Diagram: Signals mark the turns, short beeps keep the beat (one bench press rep · 4 phases, a beep every half second)*
 
 One bench press rep, 6 seconds. The line is the height of the bar.\
 arms\
@@ -73,38 +73,38 @@ Lift\
 Rep done\
 seconds\
 short beep\
-long tone\
-double beep, rep done
+signal\
+three quick ticks, rep done
 
 1. Pick the exercise. The app shows its saved timing and your last rep target.
 2. Press **Start**, or the button on your headphones while the app is open. A countdown of 10 seconds gives you time to settle in. Three louder beeps count you in.
-3. The first long tone starts rep one. For exercises that begin with the lift, such as pull-ups, that first tone means pull.
-4. A double beep closes each rep. When two reps are left you hear two bells instead, and before the final one a single bell.
+3. The first signal starts rep one. For exercises that begin with the lift, such as pull-ups, that is the double tone for pull.
+4. Three quick ticks close each rep. When two reps are left you hear two bells instead, and before the final one a single bell.
 5. At your target three rising tones end the set, and the app stops.
 
-**Endless mode** has no rep target and no countdown. The beat starts at once and runs until you stop it or the time limit from Settings is reached, so you can join at any long tone. The app can’t know when you joined. It therefore doesn’t count and never rings the bells.
+**Endless mode** has no rep target and no countdown. The beat starts at once and runs until you stop it or the time limit from Settings is reached, so you can join at any signal. The app can’t know when you joined. It therefore doesn’t count and never rings the bells.
 
-**When a rep takes longer than the beat,** finish it at your own speed and ignore the sound. You can rejoin at the next long tone. If this happens often, turn on *Extra push time*: the last three reps of a counted set then get 0.5 or 1 second more for the lift.
+**When a rep takes longer than the beat,** finish it at your own speed and ignore the sound. You can rejoin at the next signal. If this happens often, turn on *Extra push time*: the last three reps of a counted set then get 0.5 or 1 second more for the lift.
 
 ## What each sound means
 
-Version 1 works with beeps alone. Each sound differs in more than one way (length, direction, colour of the tone), so you don’t have to compare pitches to understand it.
+Version 1 works with beeps alone. Each sound differs in more than one way (number of tones, length, height), so you don’t have to compare pitches to understand it.
 
 ### The sounds
 
 | Meaning | Sound | How to remember it |
 | --- | --- | --- |
 | Get ready | a quiet beep every second, then three louder ones | like the start of a race |
-| Lower now | long tone, sliding down | the tone goes where the weight goes |
-| Hold now | long tone, flat | nothing moves |
-| Lift now | long tone, sliding up | the tone goes where the weight goes |
+| Lower now | one long, low tone (0.4 s) | long and low, like the way down |
+| Hold now | one short, middle tone (0.2 s) | one tone: stay |
+| Lift now | two high tones | two tones: go |
 | Keep going | short, soft beep every 0.5 s | the beat |
-| Rep done | two short beeps |  |
+| Rep done | three quick ticks |  |
 | Two reps left | two bells | as many bells as reps |
 | Last rep | one bell | as many bells as reps |
 | Set done | three rising tones, the last one held |  |
 
-In endless mode every rep ends with the two short beeps. Two sounds never play at the same time: if they meet, the one that tells you more is heard.
+In endless mode every rep ends with the three quick ticks. Two sounds never play at the same time: if they meet, the one that tells you more is heard.
 
 The Sounds tab has a button for each meaning, so you can learn them in a minute.
 
@@ -112,9 +112,9 @@ The Sounds tab has a button for each meaning, so you can learn them in a minute.
 
 Three pitch options, for all exercises or for a single one:
 
-- **Follows the weight** (suggested default): the beeps get lower as the weight goes down and higher as it goes up. The lowest note is always the bottom and the highest is always the top, so after a few sets you know both by ear.
+- **Follows the weight:** the beeps get lower as the weight goes down and higher as it goes up. The lowest note is always the bottom and the highest is always the top, so after a few sets you know both by ear.
 - **Climbs to the turn:** the beeps rise until the next turning point, whichever way the weight moves, then start low again.
-- **Steady:** every beep has the same pitch. Only the long tones stand out.
+- **Steady** (default): every beep has the same pitch. Only the signals stand out.
 
 ### Spoken cues, after version 1
 
@@ -123,7 +123,7 @@ The first voice samples sounded unnatural and not aggressive, so they are out. T
 - **A voice is a folder** with 56 sound files: 22 cue words, the numbers 1 to 30, and “Get ready”, “Two more”, “Last one” and “Done”. File names, format and maximum length are fixed now.
 - **Adding it takes no programming.** The folder goes into the project and the app is installed again. Any number of voices fits, such as a normal and an aggressive one.
 - **The options appear by themselves:** beeps, voice or both, which voice, spoken rep numbers, and the volume of the voice. As long as there is no voice, the app doesn’t show them.
-- **The timing already knows the words.** A spoken cue takes the place of its long tone. “Two more” and “Last one” take the place of the bells.
+- **The timing already knows the words.** A spoken cue takes the place of its signal. “Two more” and “Last one” take the place of the bells.
 
 ## The 40 exercises
 
@@ -259,7 +259,7 @@ Everything can be changed in the app. A change counts from the next set. The opt
 
 | Option | Choices | Default |
 | --- | --- | --- |
-| Pitch of the beeps | follows the weight, climbs to the turn, steady | follows the weight |
+| Pitch of the beeps | follows the weight, climbs to the turn, steady | steady |
 | Tone height | low, medium, high | medium |
 | Beat | every 0.5 s, every 1 s, off | every 0.5 s |
 | Bells for the last two reps | on, off | on |
@@ -326,7 +326,7 @@ The implementation plan builds on these decisions.
 
 | Question | Decision |
 | --- | --- |
-| Sound of version 1 | Beeps only, one clear sound per meaning, pitch follows the weight |
+| Sound of version 1 | Beeps only, one clear sound per meaning. Clean tones without any slide in pitch; the meaning is in their number and length |
 | Voices | After version 1. The app is prepared; a voice only needs its files added |
 | Start of a counted set | 10 seconds of countdown |
 | Last two reps | Two bells, then one bell, only in a counted set |

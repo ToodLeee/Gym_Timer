@@ -28,6 +28,7 @@ import dev.reptempo.app.domain.Group
 import dev.reptempo.app.domain.NAME_MAX
 import dev.reptempo.app.play.SetControl
 import dev.reptempo.app.ui.TitleRow
+import dev.reptempo.app.ui.belowStatusBar
 import dev.reptempo.app.ui.cueLine
 import dev.reptempo.app.ui.facts
 import dev.shared.design.*
@@ -57,7 +58,7 @@ import dev.shared.design.*
     }
     val pull = pullDown { search = search ?: "" }
 
-    LazyColumn(Modifier.fillMaxSize().nestedScroll(pull), rememberLazyListState(), contentPadding = WindowInsets.safeDrawing.asPaddingValues(),
+    LazyColumn(Modifier.fillMaxSize().belowStatusBar().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).imePadding().nestedScroll(pull), rememberLazyListState(),
         horizontalAlignment = Alignment.CenterHorizontally) {
         val column = Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 20.dp)
         item("title") {
