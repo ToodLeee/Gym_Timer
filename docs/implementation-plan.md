@@ -7,7 +7,8 @@
 > - **Left out because nothing needed them:** navigation-compose, `FakeSetControl` and the sound test screen.
 > - **Added:** the `WAKE_LOCK` permission, so that the beat goes on with the screen off, and `close()` and `quiet()` in `SetControl`.
 > - **Sideways:** the status bar is hidden during a set.
-> - **Open:** Task 16 (signing and release) and everything that needs a real phone with headphones.
+> - **Release:** `assembleRelease` is shrunk and reads the key from `keystore.properties`; without that file it is signed like a debug version.
+> - **Open:** everything that needs a real device and your own signing key, see `tablet-test.md`.
 
 **Goal:** an Android app that times every phase of a rep with beeps that each have one clear meaning, counts the reps, and runs endlessly on request. Voices come after version 1. The app is ready for them, so that adding one means adding a folder of files.
 
