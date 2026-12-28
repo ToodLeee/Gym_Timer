@@ -15,6 +15,9 @@ fun duration(ms: Int): String {
     return if (minutes == 0) rest else if (halves % 120 == 0) "$minutes min" else "$minutes min $rest"
 }
 
+/** An empty field is on its way to a new name; until then the exercise keeps the one it had [before]. */
+fun nameToSave(typed: String, before: String): String = typed.trim().ifEmpty { before }
+
 fun reps(n: Int): String = if (n == 1) "1 rep" else "$n reps"
 
 fun Exercise.wordOf(stage: Stage): Word? = when (stage) {

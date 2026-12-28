@@ -14,6 +14,11 @@ class TextTest {
         assertEquals("Pull in 1.5 s, hold for 0.5 s, down in 2.5 s. One rep takes 5 s, until you stop.", summary(e("pull-up").copy(endless = true), s))
         assertTrue(summary(bench.copy(reps = 1), s).endsWith("One rep takes 6 s.")); assertTrue(summary(bench.copy(reps = 20), s).endsWith("20 reps take 2 min."))
     }
+    @Test fun namesWhileTyping() {
+        assertEquals("Leg press", nameToSave(" Leg press ", "Leg day"))
+        // Cleared with backspace: not "L", the last letter that was left.
+        assertEquals("Leg day", nameToSave("  ", "Leg day"))
+    }
     @Test fun lines() {
         assertEquals("down 2.5 · rest 1 · press 1.5", cueLine(bench)); assertEquals(listOf("8 reps", "6 s per rep", "48 s"), facts(bench, s))
         assertEquals(listOf("Endless", "6 s per rep"), facts(bench.copy(endless = true), s)); assertEquals("1 min 12.5 s", duration(72_500))

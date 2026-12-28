@@ -30,6 +30,8 @@ class SetService : Service() {
     private val control get() = (application as App).control
     private var session: MediaSession? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    /** The set this service was started for. */
+    private var own: SetState? = null
 
     private val unplugged = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = control.unplugged()
@@ -47,6 +49,7 @@ class SetService : Service() {
         if (intent?.action == STOP) control.stop()
         else if (set != null) {
             listen(set.exercise, set.settings)
+            own = control.state.value
             (application as App).service.ready()
             return START_NOT_STICKY
         }
@@ -62,19 +65,7 @@ class SetService : Service() {
             setReferenceCounted(false)
             @Suppress("WakelockTimeout") acquire()   // an endless set may have no limit; released when the set ends
         }
-        if (s.headphoneButton) session = MediaSession(this, "set").apply {
-            setCallback(object : MediaSession.Callback() {
-                override fun onMediaButtonEvent(intent: Intent): Boolean {
-                    val key = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
-                    if (!isHeadphoneButton(key.keyCode)) return false
-                    if (key.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0) control.headphoneButton(null)
-                    return true
-                }
-            })
-            setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_STOP)
-                .setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f).build())
-            isActive = true
-        }
+        if (s.headphoneButton) session = headphoneSession(this, playing = true) { control.headphoneButton(null) }
         Log.i(TAG, "set started: ${e.id}")
     }
 
@@ -107,7 +98,7 @@ class SetService : Service() {
 
     override fun onDestroy() {
         quiet()
-        control.stop()
+        if (control.state.value === own) control.stop()   // a newer set has its own service
     }
 
     companion object {
@@ -119,6 +110,22 @@ class SetService : Service() {
 
 fun isHeadphoneButton(keyCode: Int) = keyCode in
     setOf(KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP)
+
+/** Wireless headphones send their button to a media session, not to the screen. Android chooses the app that played sound last. */
+fun headphoneSession(context: Context, playing: Boolean, onButton: () -> Unit) = MediaSession(context, "set").apply {
+    setCallback(object : MediaSession.Callback() {
+        override fun onMediaButtonEvent(intent: Intent): Boolean {
+            val key = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
+            if (!isHeadphoneButton(key.keyCode)) return false
+            if (key.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0) onButton()
+            return true
+        }
+    })
+    val actions = PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_STOP
+    setPlaybackState(PlaybackState.Builder().setActions(actions)
+        .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f).build())
+    isActive = true
+}
 
 class AndroidService(private val context: Context) : ServiceSwitch {
     class Waiting(val exercise: Exercise, val settings: Settings, val onReady: () -> Unit)

@@ -11,8 +11,8 @@ class LiveSetControlTest {
     private val repo by lazy { Repo(dir.root) }
 
     private val player = object : Player {
-        var next: (() -> ShortArray?)? = null; var onEnd = {}; var ms = 0; var plays = 0
-        override fun play(next: () -> ShortArray?, onEnd: () -> Unit) { this.next = next; this.onEnd = onEnd; plays++ }
+        var next: (() -> ShortArray?)? = null; var onEnd: (Boolean) -> Unit = {}; var ms = 0; var plays = 0
+        override fun play(next: () -> ShortArray?, onEnd: (Boolean) -> Unit) { this.next = next; this.onEnd = onEnd; plays++ }
         override fun stop() { next = null }
         override fun positionMs() = ms
     }
@@ -41,14 +41,14 @@ class LiveSetControlTest {
     @Test fun phoneRings() { val c = started(); c.phoneRings(); assertEnded(c, false) }
     @Test fun unplugged() { val c = started(); c.unplugged(); assertEnded(c, false) }
     @Test fun unpluggedButKeepsGoing() { repo.setSettings(Settings(stopWhenUnplugged = false)); val c = started(); c.unplugged(); assertIs<SetState.Running>(c.state.value) }
-    @Test fun targetReached() { val c = started(); player.onEnd(); player.next = null; assertEnded(c, true); assertEquals(8, (c.state.value as SetState.Ended).reps) }
+    @Test fun targetReached() { val c = started(); player.onEnd(true); player.next = null; assertEnded(c, true); assertEquals(8, (c.state.value as SetState.Ended).reps) }
     @Test fun stopCountsTheReps() { val c = started(); player.ms = 10_500 + 2 * 6000 + 100; c.stop(); assertEnded(c, false); assertEquals(2, (c.state.value as SetState.Ended).reps) }
 
     @Test fun startDuringASet() {
         val c = started(); val old = player.onEnd
         c.start("dip"); service.ready!!()
         assertEquals("dip", (c.state.value as SetState.Running).exercise.id); assertEquals(2, player.plays)
-        old(); assertIs<SetState.Running>(c.state.value)   // the late end of the first set changes nothing
+        old(true); assertIs<SetState.Running>(c.state.value)   // the late end of the first set changes nothing
     }
 
     @Test fun changesCountFromTheNextSet() {
@@ -64,7 +64,19 @@ class LiveSetControlTest {
     }
     @Test fun previewPlaysOneRep() {
         val c = control(); c.preview(catalog[0], Settings())
-        assertEquals(6500 * 48, player.next!!()!!.size); assertNull(player.next!!()); player.onEnd(); assertFalse(focus.held); assertIs<SetState.Idle>(c.state.value)
+        assertEquals(6500 * 48, player.next!!()!!.size); assertNull(player.next!!()); player.onEnd(true); assertFalse(focus.held); assertIs<SetState.Idle>(c.state.value)
+    }
+
+    @Test fun previewsStopForCallsAndUnpluggedHeadphones() {
+        for (event in listOf(LiveSetControl::focusLost, LiveSetControl::phoneRings, LiveSetControl::unplugged)) {
+            val c = control(); c.preview(catalog[0], Settings()); event(c)
+            assertNull(player.next, event.name); assertFalse(focus.held); assertIs<SetState.Idle>(c.state.value)
+        }
+    }
+    /** The sound output broke down in the third rep: that is no finished set. */
+    @Test fun lostOutputIsNoFinishedSet() {
+        val c = started(); player.ms = 10_500 + 2 * 6000 + 100; player.onEnd(false); player.next = null
+        assertEnded(c, false); assertEquals(2, (c.state.value as SetState.Ended).reps)
     }
 
     @Test fun headphoneButton() {

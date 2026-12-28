@@ -18,6 +18,7 @@ import dev.reptempo.app.ui.exercises.groupName
 import dev.reptempo.app.ui.options.beatNames
 import dev.reptempo.app.ui.options.cueNames
 import dev.reptempo.app.ui.options.pitchNames
+import dev.reptempo.app.ui.nameToSave
 import dev.reptempo.app.ui.summary
 import dev.reptempo.app.ui.wordOf
 import dev.shared.design.*
@@ -97,9 +98,10 @@ private class Picker(val title: String, val options: List<String>, val selected:
             if (repo.isOwn(id)) {
                 // An empty name can be typed, but only a complete one is saved.
                 var name by remember(id) { mutableStateOf(e.name) }
+                val before = remember(id) { e.name }
                 val groupTitle = stringResource(R.string.muscle_group)
                 val groups = Group.entries.map { groupName(it) }
-                NameField(stringResource(R.string.name), name, NAME_MAX, error = problems(e.copy(name = name)).firstOrNull()) { name = it; repo.save(e.copy(name = it.trim())) }
+                NameField(stringResource(R.string.name), name, NAME_MAX, error = problems(e.copy(name = name)).firstOrNull()) { name = it; repo.save(e.copy(name = nameToSave(it, before))) }
                 ValueRow(groupTitle, groups[e.group.ordinal]) { picker = Picker(groupTitle, groups, e.group.ordinal) { repo.save(e.copy(group = Group.entries[it])) } }
             }
             val moveTitle = stringResource(R.string.first_move)

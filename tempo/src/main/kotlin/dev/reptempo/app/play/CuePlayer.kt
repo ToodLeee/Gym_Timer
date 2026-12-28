@@ -9,8 +9,8 @@ import android.util.Log
 import kotlin.concurrent.thread
 
 interface Player {
-    /** Plays the chunks one after the other as one stream. [next] and [onEnd] run on the player's own thread; null ends the stream. */
-    fun play(next: () -> ShortArray?, onEnd: () -> Unit)
+    /** Plays the chunks one after the other as one stream. [next] and [onEnd] run on the player's own thread; null ends the stream. onEnd: true if all of it was heard. */
+    fun play(next: () -> ShortArray?, onEnd: (Boolean) -> Unit)
     /** Silent at once. onEnd isn't called. */
     fun stop()
     /** How much of the stream has really been heard. */
@@ -21,6 +21,8 @@ interface Player {
 class CuePlayer : Player {
     private class Stream(val track: AudioTrack) {
         @Volatile var stopped = false
+        /** By stop(), not by its own end. */
+        @Volatile var silenced = false
         @Volatile var written = 0L
         val startedNs = System.nanoTime()
         val stamp = AudioTimestamp()
@@ -31,7 +33,7 @@ class CuePlayer : Player {
     /** Where the last stream came to its end. Without it, a finished set would show its countdown again for a moment. */
     private var endMs = 0
 
-    @Synchronized override fun play(next: () -> ShortArray?, onEnd: () -> Unit) {
+    @Synchronized override fun play(next: () -> ShortArray?, onEnd: (Boolean) -> Unit) {
         stop()
         val track = AudioTrack.Builder()
             .setAudioAttributes(ATTRIBUTES)
@@ -46,19 +48,19 @@ class CuePlayer : Player {
         track.play()
         thread(name = "beat") {
             Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
-            val finished = try { write(stream, next) } finally { release(stream) }
-            if (finished) onEnd()
+            val heardAll = try { write(stream, next) } finally { release(stream) }
+            if (!stream.silenced) onEnd(heardAll)
         }
     }
 
-    /** True if everything was heard. */
+    /** True if everything was heard, false if it was stopped or the output is gone. */
     private fun write(stream: Stream, next: () -> ShortArray?): Boolean {
         while (!stream.stopped) {
             val samples = next() ?: break
             var from = 0
             while (from < samples.size && !stream.stopped) {
                 val n = stream.track.write(samples, from, minOf(CHUNK, samples.size - from))
-                if (n < 0) return !stream.stopped   // the output is gone
+                if (n < 0) return false   // the output is gone
                 from += n
                 stream.written += n
             }
@@ -81,9 +83,10 @@ class CuePlayer : Player {
     }
 
     @Synchronized override fun stop() {
+        endMs = 0
         val stream = current ?: return
         current = null
-        endMs = 0
+        stream.silenced = true
         stream.stopped = true
         runCatching { stream.track.pause(); stream.track.flush() }   // this also wakes up the writing thread
     }

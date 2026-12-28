@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -281,7 +282,7 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
             .padding(horizontal = 16.dp, vertical = 9.dp), Arrangement.spacedBy(8.dp)) {
             // At the largest font sizes a tab name would break in the middle of the word.
             val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.2f))) {
+            CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(columnWidth() / 330f))) {
                 tabs.forEachIndexed { i, tab -> Segment(tab, i == selected, Modifier.weight(1f)) { onSelect(i) } }
             }
         }

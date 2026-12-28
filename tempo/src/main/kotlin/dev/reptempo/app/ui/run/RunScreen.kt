@@ -1,5 +1,6 @@
 package dev.reptempo.app.ui.run
 
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -27,6 +28,12 @@ import dev.shared.design.*
     }
 }
 
+/** Stop, Again and Start lie on top of each other. So that a double tap doesn't press two of them, a new screen ignores the first moment. */
+@Composable private fun afterAMoment(): (() -> Unit) -> Unit {
+    val since = remember { SystemClock.uptimeMillis() }
+    return { action -> if (SystemClock.uptimeMillis() - since > 500) action() }
+}
+
 /** The screen has no clock of its own: every frame asks the sound where it is. */
 @Composable private fun Running(e: Exercise, s: Settings, control: SetControl) {
     val ms = remember(e, s) { mutableIntStateOf(0) }
@@ -37,6 +44,7 @@ import dev.shared.design.*
     val rep by remember(e, s) { derivedStateOf { progress.value.rep } }
     val counting = stage == Stage.COUNTDOWN || stage == Stage.LEAD_IN && !e.isEndless(s)
     var asking by remember { mutableStateOf(false) }
+    val careful = afterAMoment()
     BackHandler { asking = true }
 
     Backdrop(
@@ -65,7 +73,7 @@ import dev.shared.design.*
                     }
                 }
             }
-            ActionButton(stringResource(R.string.stop), Icons.Stop, control::stop)
+            ActionButton(stringResource(R.string.stop), Icons.Stop) { careful(control::stop) }
             Words(when { counting -> stringResource(R.string.count_in_hint); s.headphoneButton -> stringResource(R.string.headphone_hint); else -> " " },
                 size = 14, color = lowerQuiet, align = TextAlign.Center)
         })
@@ -74,6 +82,7 @@ import dev.shared.design.*
 }
 
 @Composable private fun Ended(end: SetState.Ended, control: SetControl, onClose: () -> Unit) {
+    val careful = afterAMoment()
     BackHandler(onBack = onClose)
     val (e, s) = end.exercise to end.settings
     val line = when {
@@ -89,8 +98,8 @@ import dev.shared.design.*
         },
         lower = {
             Spacer(Modifier.weight(1f))
-            ActionButton(stringResource(R.string.again), Icons.Repeat) { control.start(e.id) }
-            OutlineButton(stringResource(R.string.close), onClose)
+            ActionButton(stringResource(R.string.again), Icons.Repeat) { careful { control.start(e.id) } }
+            OutlineButton(stringResource(R.string.close), { careful(onClose) })
         })
 }
 

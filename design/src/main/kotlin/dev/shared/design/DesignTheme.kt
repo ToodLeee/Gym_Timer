@@ -12,6 +12,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -92,8 +95,13 @@ object Theme {
     internal val look: Look @Composable @ReadOnlyComposable get() = LocalLook.current
 }
 
+/** The width of the one column every screen has, in dp. */
+@Composable internal fun columnWidth(): Int = LocalConfiguration.current.screenWidthDp.coerceAtMost(480)
+
+/** Follows the font size of the system up to what fits: beyond that, words would break in the middle. */
 @Composable fun DesignTheme(design: Design, content: @Composable () -> Unit) {
     val t = tokensFor(design)
+    val density = LocalDensity.current
     val look = when (design) {
         Design.SIGNAL -> SignalLook
         Design.NIGHT -> NightLook
@@ -110,6 +118,7 @@ object Theme {
     val base = TextStyle(fontFamily = look.body)
     val typography = Typography().run { copy(bodyLarge = bodyLarge.merge(base), bodyMedium = bodyMedium.merge(base), bodySmall = bodySmall.merge(base), labelLarge = labelLarge.merge(base)) }
     MaterialTheme(colors, shapes = Shapes(), typography = typography) {
-        CompositionLocalProvider(LocalTokens provides t, LocalLook provides look, LocalContentColor provides Color(t.text), content = content)
+        CompositionLocalProvider(LocalTokens provides t, LocalLook provides look, LocalContentColor provides Color(t.text),
+            LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(columnWidth() / 250f)), content = content)
     }
 }

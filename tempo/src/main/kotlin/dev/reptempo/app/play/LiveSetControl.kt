@@ -50,7 +50,7 @@ class LiveSetControl(
                 if (s.music == Music.TURNED_DOWN) focus.request()
                 val voice = clipsFor(e, s)
                 val sections = setSections(e, s, clipMs(voice)).iterator()
-                player.play({ if (sections.hasNext()) mix(sections.next(), s, voice) else null }) { onMain { if (turn == mine) end(reachedTarget = true) } }
+                player.play({ if (sections.hasNext()) mix(sections.next(), s, voice) else null }) { heardAll -> onMain { if (turn == mine) end(reachedTarget = heardAll) } }
             }
         }
     }
@@ -77,9 +77,12 @@ class LiveSetControl(
 
     // What the service and the activity report
 
-    fun focusLost() = stop()
-    fun phoneRings() = stop()
-    fun unplugged() { if ((flow.value as? SetState.Running)?.settings?.stopWhenUnplugged == true) stop() }
+    fun focusLost() = silence()
+    fun phoneRings() = silence()
+    fun unplugged() { if ((flow.value as? SetState.Running)?.settings?.stopWhenUnplugged != false) silence() }
+
+    /** Ends whatever plays: a set, or a sound to listen to. */
+    private fun silence() { if (flow.value is SetState.Running) stop() else quiet() }
 
     /** Stops the set, or starts [openExerciseId]. False if the button belongs to another app. */
     fun headphoneButton(openExerciseId: String?): Boolean {

@@ -1,8 +1,13 @@
 package dev.reptempo.app
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.media.AudioManager
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -15,8 +20,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.reptempo.app.play.SetState
+import dev.reptempo.app.play.headphoneSession
 import dev.reptempo.app.play.isHeadphoneButton
 import dev.reptempo.app.ui.Host
 import dev.shared.design.DesignTheme
@@ -29,6 +36,11 @@ class MainActivity : ComponentActivity() {
 
     /** The exercise in the editor, for the headphone button. */
     private var openExercise: String? = null
+
+    /** For sounds to listen to. A running set has its own receiver in the service. */
+    private val unplugged = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) { if (app.control.state.value !is SetState.Running) app.control.unplugged() }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +66,16 @@ class MainActivity : ComponentActivity() {
                 if (running != null && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && firstTime())
                     askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+            // While the app is visible, the headphone button starts a set. During a set the service listens.
+            val listening = settings.headphoneButton && state !is SetState.Running
+            LifecycleStartEffect(listening) {
+                val session = if (listening) headphoneSession(this@MainActivity, playing = false) { app.control.headphoneButton(exerciseToStart()) } else null
+                onStopOrDispose { session?.release() }
+            }
+            LifecycleStartEffect(Unit) {
+                registerReceiver(unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+                onStopOrDispose { unregisterReceiver(unplugged) }
+            }
             DesignTheme(settings.design) { Host(app.repo, app.control, app.control.voices, onOpen = { openExercise = it }) }
         }
     }
@@ -64,6 +86,9 @@ class MainActivity : ComponentActivity() {
         return !asked.getBoolean("askedForNotifications", false).also { asked.edit().putBoolean("askedForNotifications", true).apply() }
     }
 
+    /** The one just finished, else the one in the editor, else the last used one. */
+    private fun exerciseToStart() = (app.control.state.value as? SetState.Ended)?.exercise?.id ?: openExercise ?: app.repo.lastUsed().id
+
     override fun onStop() {
         super.onStop()
         app.control.quiet()
@@ -71,10 +96,7 @@ class MainActivity : ComponentActivity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (!isHeadphoneButton(event.keyCode)) return super.dispatchKeyEvent(event)
-        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-            val open = (app.control.state.value as? SetState.Ended)?.exercise?.id ?: openExercise ?: app.repo.lastUsed().id
-            return app.control.headphoneButton(open) || super.dispatchKeyEvent(event)
-        }
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) return app.control.headphoneButton(exerciseToStart()) || super.dispatchKeyEvent(event)
         return app.repo.settings.value.headphoneButton || super.dispatchKeyEvent(event)
     }
 }
