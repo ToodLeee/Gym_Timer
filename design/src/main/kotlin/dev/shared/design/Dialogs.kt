@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.dp
 @Composable fun MenuDialog(title: String, actions: List<Pair<String, () -> Unit>>, close: String, onClose: () -> Unit) =
     Popup(title, onClose, {}, close) { actions.forEach { (label, action) -> TextAction(label, { onClose(); action() }) } }
 
-/** One line of text, at most [max] characters. */
+/** One line of text, at most [max] characters. A full field takes no more; it doesn't lose its end instead. */
 @Composable fun NameField(label: String, value: String, max: Int, modifier: Modifier = Modifier, error: String? = null, onChange: (String) -> Unit) =
-    OutlinedTextField(value, { onChange(it.replace("\n", "").take(max)) }, modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true,
+    OutlinedTextField(value, { new -> new.replace("\n", "").let { if (it.length <= max || value.isEmpty()) onChange(it.take(max)) } }, modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true,
         isError = error != null, supportingText = error?.let { { Text(it) } }, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences))

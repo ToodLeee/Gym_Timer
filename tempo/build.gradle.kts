@@ -22,7 +22,7 @@ android {
     // The key stays outside of Git. Without it a release can still be built and tried, signed like a debug version.
     val keyFile = rootProject.file("keystore.properties")
     if (keyFile.exists()) signingConfigs.create("release") {
-        val key = Properties().apply { keyFile.inputStream().use(::load) }
+        val key = Properties().apply { keyFile.reader().use(::load) }
         storeFile = rootProject.file(key.getProperty("storeFile"))
         storePassword = key.getProperty("storePassword")
         keyAlias = key.getProperty("keyAlias")

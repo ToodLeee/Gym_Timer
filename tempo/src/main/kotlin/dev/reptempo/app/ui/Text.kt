@@ -29,22 +29,25 @@ fun Exercise.wordOf(stage: Stage): Word? = when (stage) {
 
 /** "down 2.5 · rest 1 · press 1.5" */
 fun cueLine(e: Exercise): String =
-    e.phases(Settings()).filter { it.stage != Stage.COUNT }.joinToString(" · ") { "${e.wordOf(it.stage)!!.small} ${half(it.lengthMs / 500)}" }
+    e.phases().filter { it.stage != Stage.COUNT }.joinToString(" · ") { "${e.wordOf(it.stage)!!.small} ${half(it.lengthMs / 500)}" }
 
 /** "8 reps", "6 s per rep", "48 s" */
-fun facts(e: Exercise, s: Settings): List<String> =
-    listOf(if (e.isEndless(s)) "Endless" else reps(e.repsIn(s)), "${duration(e.repMs)} per rep") + listOfNotNull(setMs(e, s)?.let(::duration))
+fun facts(e: Exercise): List<String> =
+    listOf(if (e.endless) "Endless" else reps(e.reps), "${duration(e.repMs)} per rep") + listOfNotNull(setMs(e)?.let(::duration))
 
 private val numbers = listOf("One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve")
 
+/** Not "in in 1 s". */
+private fun beforeTime(word: String) = if (word.equals("in", ignoreCase = true)) word + "ward" else word
+
 /** "Down in 2.5 s, rest for 1 s, press in 1.5 s. Eight reps take 48 s." */
-fun summary(e: Exercise, s: Settings): String {
-    val cues = e.phases(s).filter { it.stage != Stage.COUNT }
-        .joinToString(", ") { "${e.wordOf(it.stage)!!.small} ${if (it.stage == Stage.HOLD) "for" else "in"} ${duration(it.lengthMs)}" }
+fun summary(e: Exercise): String {
+    val cues = e.phases().filter { it.stage != Stage.COUNT }
+        .joinToString(", ") { "${beforeTime(e.wordOf(it.stage)!!.small)} ${if (it.stage == Stage.HOLD) "for" else "in"} ${duration(it.lengthMs)}" }
         .replaceFirstChar(Char::uppercase)
-    val n = e.repsIn(s)
-    val end = if (e.isEndless(s)) "One rep takes ${duration(e.repMs)}, until you stop."
-        else "${numbers.getOrNull(n - 1) ?: "$n"} ${if (n == 1) "rep takes" else "reps take"} ${duration(setMs(e, s)!!)}."
+    val n = e.reps
+    val end = if (e.endless) "One rep takes ${duration(e.repMs)}, until you stop."
+        else "${numbers.getOrNull(n - 1) ?: "$n"} ${if (n == 1) "rep takes" else "reps take"} ${duration(setMs(e)!!)}."
     return "$cues. $end"
 }
 
@@ -60,16 +63,16 @@ fun runText(e: Exercise, s: Settings, ms: Int): RunText {
         else -> e.wordOf(stage)!!.big
     }
     val repLine = when {
-        e.isEndless(s) -> "Endless"
-        p.rep != null -> "Rep ${p.rep} of ${e.repsIn(s)}"
-        p.stage == Stage.ENDED -> "Rep ${e.repsIn(s)} of ${e.repsIn(s)}"
-        else -> "${reps(e.repsIn(s))} · ${duration(setMs(e, s)!!)}"
+        e.endless -> "Endless"
+        p.rep != null -> "Rep ${p.rep} of ${e.reps}"
+        p.stage == Stage.ENDED -> "Rep ${e.reps} of ${e.reps}"
+        else -> "${reps(e.reps)} · ${duration(setMs(e)!!)}"
     }
-    val first = e.phases(s).first().stage
+    val first = e.phases().first().stage
     return when (p.stage) {
-        Stage.LEAD_IN -> if (e.isEndless(s)) RunText(null, "Ready", "Then: ${word(first).lowercase()}", repLine) else RunText("Get ready", "${s.countdownSec}", "Then: ${word(first).lowercase()}", repLine)
+        Stage.LEAD_IN -> if (e.endless) RunText(null, "Ready", "Then: ${word(first).lowercase()}", repLine) else RunText("Get ready", "${s.countdownSec}", "Then: ${word(first).lowercase()}", repLine)
         Stage.COUNTDOWN -> RunText("Get ready", "${(p.leftMs + 999) / 1000}", "Then: ${word(first).lowercase()}", repLine)
         Stage.ENDED -> RunText(null, "Done", null, repLine)
-        else -> RunText(null, word(p.stage), "${word(p.next)} in ${half((p.leftMs + 499) / 500)} s", repLine)
+        else -> RunText(null, word(p.stage), "${beforeTime(word(p.next))} in ${half((p.leftMs + 499) / 500)} s", repLine)
     }
 }

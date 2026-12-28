@@ -2,7 +2,7 @@
 <resources>
     <string name="channel_set">Running set</string>
     <string name="set_running">Set running</string>
-    <string name="count_in_hint">Three louder beeps count you in.</string>
+    <string name="count_in_hint">Three double beeps count you in.</string>
     <string name="headphone_hint">Your headphone button stops the set too.</string>
     <string name="done">Done</string>
     <string name="stopped">Stopped</string>

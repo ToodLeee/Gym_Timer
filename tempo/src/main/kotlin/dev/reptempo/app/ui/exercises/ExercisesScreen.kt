@@ -1,5 +1,6 @@
 package dev.reptempo.app.ui.exercises
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,6 +27,7 @@ import dev.reptempo.app.data.Repo
 import dev.reptempo.app.domain.Exercise
 import dev.reptempo.app.domain.Group
 import dev.reptempo.app.domain.NAME_MAX
+import dev.reptempo.app.domain.isFoundBy
 import dev.reptempo.app.play.SetControl
 import dev.reptempo.app.ui.TitleRow
 import dev.reptempo.app.ui.belowStatusBar
@@ -54,8 +56,9 @@ import dev.shared.design.*
     val last = exercises.find { it.id == settings.lastExerciseId } ?: exercises.first()
     val searching = search != null
     val shown = exercises.filter { e ->
-        if (searching) e.name.contains(search!!.trim(), ignoreCase = true) else e.id != last.id && (filter == null || e.group == filter)
+        if (searching) e.isFoundBy(search!!) else e.id != last.id && (filter == null || e.group == filter)
     }
+    BackHandler(searching) { search = null }
     val pull = pullDown { search = search ?: "" }
 
     LazyColumn(Modifier.fillMaxSize().belowStatusBar().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).imePadding().nestedScroll(pull), rememberLazyListState(),
@@ -77,8 +80,8 @@ import dev.shared.design.*
         } else {
             item("last") {
                 Box(column.padding(bottom = 16.dp)) {
-                    HighlightCard(stringResource(if (settings.lastExerciseId == null) R.string.first_set else R.string.last_used), last.name, cueLine(last), facts(last, settings),
-                        stringResource(R.string.start), onButton = { control.start(last.id) }, onClick = { openEditor(last.id) })
+                    HighlightCard(stringResource(if (settings.lastExerciseId == null) R.string.first_set else R.string.last_used), last.name, cueLine(last), facts(last),
+                        stringResource(R.string.start), onButton = { control.start(last.id) }, onClick = { openEditor(last.id) }, onLongClick = { menu = last })
                 }
             }
             item("filter") {

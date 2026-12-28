@@ -54,6 +54,15 @@ class TimelineTest {
         assertEquals(sounds.size, sounds.toSet().size)
     }
 
+    /** Not by a few milliseconds only: another number of tones, another pitch, or at least twice as long. */
+    @Test fun allMeaningsAreEasyToTellApart() {
+        val sounds = Meaning.entries.associateWith { m -> soundsOf(m, Settings()).map { it.sound }.last().notes() }
+        for ((a, x) in sounds) for ((b, y) in sounds) if (a < b) {
+            val (short, long) = listOf(x, y).map { n -> n.maxOf { it.lengthMs } }.sorted()
+            assertTrue(x.size != y.size || x.map { it.hz } != y.map { it.hz } || long >= 2 * short, "$a sounds like $b")
+        }
+    }
+
     @Test fun bellsCountTheRepsLeft() {
         val e = ends(bench)
         assertEquals(8, e.size); assertTrue(e.take(5).all { it is RepDone })
@@ -109,8 +118,8 @@ class TimelineTest {
     @Test fun extraPushTime() {
         val e = bench.copy(extraLift = 1)
         assertEquals(listOf(6000, 6000, 6000, 6000, 6000, 6500, 6500, 7000), sections(e).drop(2).map { it.lengthMs })
-        assertEquals(49_500, setMs(e, Settings())); assertEquals(48_000, setMs(bench, Settings()))
-        assertNull(setMs(bench.copy(endless = true), Settings()))
+        assertEquals(49_500, setMs(e)); assertEquals(48_000, setMs(bench))
+        assertNull(setMs(bench.copy(endless = true)))
     }
 
     @Test fun countdown() {

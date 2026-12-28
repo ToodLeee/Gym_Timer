@@ -1,6 +1,6 @@
 # Test on the tablet and the phone
 
-Everything here needs a real device, headphones and your ears. What an emulator can show is already tested, see the last section.
+Everything here needs a real device, headphones and your ears. What an emulator can show is already tested: every screen, option and design, sets with the screen off, calls, timers and unplugging.
 
 ## Before you start
 
@@ -19,7 +19,7 @@ Everything here needs a real device, headphones and your ears. What an emulator 
    keyPassword=<password>
    ```
 
-   Keep a copy of the key file and the password somewhere safe.
+   Write a backslash in the password twice (`\\`). Keep a copy of the key file and the password somewhere safe.
 2. Build with `./gradlew :tempo:assembleRelease`. The app is then in `tempo/build/outputs/apk/release/tempo-release.apk`.
 3. On the tablet: turn on USB debugging, turn off Auto Blocker, and run `adb install -r` with that file.
 4. If an older test version is installed, uninstall it first.
@@ -37,6 +37,7 @@ Everything here needs a real device, headphones and your ears. What an emulator 
 - [ ] Wireless headphones: the first beep is complete.
 - [ ] Their button starts a set while the app is open, and stops it with the screen off.
 - [ ] The same while a music app is playing. Android gives the button to the app that played last, so starting may go to the music app. Stopping must work.
+- [ ] Take an earbud out and put it back in, during a set and without one: no set starts by itself. If your button has to be pressed twice after stopping a set, that is this protection.
 - [ ] Music gets quieter during a set and louder again afterwards.
 - [ ] A video starts in another app: the set stops and stays stopped.
 - [ ] Headphones switched off during a set: it stops.

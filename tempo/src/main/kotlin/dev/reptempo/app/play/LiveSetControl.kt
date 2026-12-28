@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/** What a headphone button can send. Stop counts as pause. */
+enum class HeadphoneKey { TOGGLE, PLAY, PAUSE }
+
 /** Asks other apps to turn their music down. */
 interface Focus {
     fun request()
@@ -36,6 +39,9 @@ class LiveSetControl(
     /** Counts up with everything that plays, so that late messages of something older are ignored. */
     private var turn = 0
 
+    /** Earbuds send pause when they are taken out. The play they send when they are back in must not start a set. */
+    private var pausedByHeadphones = false
+
     override fun start(exerciseId: String) {
         val exercise = repo.find(exerciseId) ?: return
         stop()
@@ -43,6 +49,7 @@ class LiveSetControl(
         val settings = repo.settings.value
         val (e, s) = withExistingVoice(exercise, settings)
         repo.setSettings(settings.copy(lastExerciseId = exerciseId))
+        pausedByHeadphones = false
         val mine = ++turn
         flow.value = SetState.Running(e, s)
         service.start(e, s) {
@@ -50,18 +57,20 @@ class LiveSetControl(
                 if (s.music == Music.TURNED_DOWN) focus.request()
                 val voice = clipsFor(e, s)
                 val sections = setSections(e, s, clipMs(voice)).iterator()
-                player.play({ if (sections.hasNext()) mix(sections.next(), s, voice) else null }) { heardAll -> onMain { if (turn == mine) end(reachedTarget = heardAll) } }
+                player.play({ if (sections.hasNext()) mix(sections.next(), s, voice) else null }) { heardAll -> onMain { if (turn == mine) end(heardAll) } }
             }
         }
     }
 
     override fun stop() {
-        if (flow.value is SetState.Running) end(reachedTarget = false)
+        if (flow.value is SetState.Running) end(heardAll = false)
     }
 
-    private fun end(reachedTarget: Boolean) {
+    private fun end(heardAll: Boolean) {
         val (e, s) = flow.value as? SetState.Running ?: return
-        val reps = if (e.isEndless(s)) 0 else if (reachedTarget) e.repsIn(s) else repsDone(e, s, player.positionMs())
+        val reps = if (e.endless) 0 else if (heardAll) e.reps else repsDone(e, s, player.positionMs())
+        // After the last rep only the melody is left: whoever stops then has finished the set.
+        val reachedTarget = heardAll || !e.endless && reps == e.reps
         turn++
         player.stop()
         focus.release()
@@ -84,10 +93,15 @@ class LiveSetControl(
     /** Ends whatever plays: a set, or a sound to listen to. */
     private fun silence() { if (flow.value is SetState.Running) stop() else quiet() }
 
-    /** Stops the set, or starts [openExerciseId]. False if the button belongs to another app. */
-    fun headphoneButton(openExerciseId: String?): Boolean {
+    /** Stops the set, or starts [openExerciseId]; pause never starts one. False if the button belongs to another app. */
+    fun headphoneButton(openExerciseId: String?, key: HeadphoneKey = HeadphoneKey.TOGGLE): Boolean {
         if (!repo.settings.value.headphoneButton) return false
-        if (flow.value is SetState.Running) stop() else start(openExerciseId ?: return false)
+        when {
+            flow.value is SetState.Running -> { stop(); pausedByHeadphones = key == HeadphoneKey.PAUSE }
+            key == HeadphoneKey.PAUSE -> {}
+            key == HeadphoneKey.PLAY && pausedByHeadphones -> pausedByHeadphones = false
+            else -> start(openExerciseId ?: return false)
+        }
         return true
     }
 
@@ -120,10 +134,10 @@ class LiveSetControl(
         focus.release()
     }
 
-    /** A saved voice may be gone in a newer version of the app. */
+    /** A saved voice may be gone in a newer version of the app. Then, and before one was chosen, the first one counts, as the screens show it. */
     private fun withExistingVoice(e: Exercise, s: Settings): Pair<Exercise, Settings> {
         fun known(id: String?) = id.takeIf { voices.any { v -> v.id == it } }
-        return e.copy(voice = known(e.voice)) to s.copy(voice = known(s.voice))
+        return e.copy(voice = known(e.voice)) to s.copy(voice = known(s.voice) ?: voices.firstOrNull()?.id)
     }
 
     private fun clipsFor(e: Exercise, s: Settings): VoiceClips? {

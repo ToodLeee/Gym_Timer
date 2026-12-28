@@ -52,6 +52,29 @@ class RepoTest {
         assertTrue(r.copy(r.create().also { r.save(it.copy(name = "x".repeat(40))) }.id).name.length <= 40)
     }
 
+    /** "New exercise starts with" is about new ones only. */
+    @Test fun newExercisesKeepWhatTheyStartedWith() {
+        val r = repo(); r.setSettings(Settings(newReps = 12)); val a = r.create()
+        r.setSettings(Settings(newEndless = true)); val b = r.create()
+        r.setSettings(Settings(newReps = 5))
+        fun shown(id: String) = r.find(id)!!.let { it.endless to it.reps }
+        assertEquals(false to 12, shown(a.id)); assertTrue(shown(b.id).first); assertEquals(false to 8, shown(bench.id))
+    }
+    @Test fun changedAndBackIsNotChanged() {
+        val r = repo(); r.save(bench.copy(reps = 9)); assertTrue(r.isChanged(bench.id))
+        r.save(r.find(bench.id)!!.copy(reps = 8, endless = false)); assertFalse(r.isChanged(bench.id))
+    }
+    /** Earlier versions saved null for "as in Settings". */
+    @Test fun readsFilesOfEarlierVersions() {
+        repo().save(bench.copy(lower = 8, reps = 9))
+        file("exercises.json").run { writeText(readText().replace("\"reps\":9", "\"reps\":null").replace("\"endless\":false", "\"endless\":null")) }
+        assertEquals(8, repo().find(bench.id)!!.lower); assertEquals(8, repo().find(bench.id)!!.reps)
+    }
+    @Test fun deletingTheLastUsedOne() {
+        val r = repo(); val own = r.create(); r.setSettings(Settings(lastExerciseId = own.id)); r.delete(own.id)
+        assertNull(r.settings.value.lastExerciseId)
+    }
+
     @Test fun problemsAreNotSaved() { val r = repo(); r.save(bench.copy(lower = 0)); assertEquals(bench, r.find(bench.id)) }
 
     @Test fun resetSettingsKeepsTheRest() {

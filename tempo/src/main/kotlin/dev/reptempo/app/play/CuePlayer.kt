@@ -35,22 +35,33 @@ class CuePlayer : Player {
 
     @Synchronized override fun play(next: () -> ShortArray?, onEnd: (Boolean) -> Unit) {
         stop()
+        val track = try { newTrack() } catch (_: UnsupportedOperationException) { null } catch (_: IllegalStateException) { null }
+        if (track == null) {   // no sound output right now
+            thread(name = "beat") { onEnd(false) }
+            return
+        }
+        val stream = Stream(track)
+        current = stream
+        thread(name = "beat") {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
+            val heardAll = try { write(stream, next) } finally { release(stream) }
+            if (!stream.silenced) onEnd(heardAll)
+        }
+    }
+
+    /** Already playing. */
+    private fun newTrack(): AudioTrack {
         val track = AudioTrack.Builder()
             .setAudioAttributes(ATTRIBUTES)
             .setAudioFormat(AudioFormat.Builder().setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
             .setTransferMode(AudioTrack.MODE_STREAM)
             .setBufferSizeInBytes(RATE * Short.SIZE_BYTES)   // one second
             .build()
-        track.startThresholdInFrames = CHUNK   // don't wait for a full buffer: a single beep is shorter than that
-        val stream = Stream(track)
-        current = stream
-        endMs = 0
-        track.play()
-        thread(name = "beat") {
-            Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
-            val heardAll = try { write(stream, next) } finally { release(stream) }
-            if (!stream.silenced) onEnd(heardAll)
-        }
+        try {
+            track.startThresholdInFrames = CHUNK   // don't wait for a full buffer: a single beep is shorter than that
+            track.play()
+        } catch (e: IllegalStateException) { track.release(); throw e }
+        return track
     }
 
     /** True if everything was heard, false if it was stopped or the output is gone. */

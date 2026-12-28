@@ -41,8 +41,14 @@ class LiveSetControlTest {
     @Test fun phoneRings() { val c = started(); c.phoneRings(); assertEnded(c, false) }
     @Test fun unplugged() { val c = started(); c.unplugged(); assertEnded(c, false) }
     @Test fun unpluggedButKeepsGoing() { repo.setSettings(Settings(stopWhenUnplugged = false)); val c = started(); c.unplugged(); assertIs<SetState.Running>(c.state.value) }
-    @Test fun targetReached() { val c = started(); player.onEnd(true); player.next = null; assertEnded(c, true); assertEquals(8, (c.state.value as SetState.Ended).reps) }
+    @Test fun targetReached() { val c = started(); player.onEnd(true); assertEnded(c, true); assertEquals(8, (c.state.value as SetState.Ended).reps) }
     @Test fun stopCountsTheReps() { val c = started(); player.ms = 10_500 + 2 * 6000 + 100; c.stop(); assertEnded(c, false); assertEquals(2, (c.state.value as SetState.Ended).reps) }
+
+    /** The last rep is done, only the melody is still playing. */
+    @Test fun stopDuringTheMelodyIsAFinishedSet() {
+        val c = started(); player.ms = 10_500 + 8 * 6000 - 900; c.stop()
+        assertEnded(c, true); assertEquals(8, (c.state.value as SetState.Ended).reps)
+    }
 
     @Test fun startDuringASet() {
         val c = started(); val old = player.onEnd
@@ -75,7 +81,7 @@ class LiveSetControlTest {
     }
     /** The sound output broke down in the third rep: that is no finished set. */
     @Test fun lostOutputIsNoFinishedSet() {
-        val c = started(); player.ms = 10_500 + 2 * 6000 + 100; player.onEnd(false); player.next = null
+        val c = started(); player.ms = 10_500 + 2 * 6000 + 100; player.onEnd(false)
         assertEnded(c, false); assertEquals(2, (c.state.value as SetState.Ended).reps)
     }
 
@@ -84,6 +90,28 @@ class LiveSetControlTest {
         assertFalse(c.headphoneButton(null)); assertTrue(c.headphoneButton("dip")); assertIs<SetState.Running>(c.state.value)
         assertTrue(c.headphoneButton(null)); assertIs<SetState.Ended>(c.state.value)
         repo.setSettings(Settings(headphoneButton = false)); assertFalse(c.headphoneButton("dip")); assertIs<SetState.Ended>(c.state.value)
+    }
+
+    @Test fun pauseNeverStartsASet() {
+        val c = control()
+        c.headphoneButton("dip", HeadphoneKey.PAUSE); assertIs<SetState.Idle>(c.state.value)
+        c.headphoneButton("dip", HeadphoneKey.PLAY); assertIs<SetState.Running>(c.state.value)
+        c.headphoneButton("dip", HeadphoneKey.PAUSE); assertIs<SetState.Ended>(c.state.value)
+        c.headphoneButton("dip", HeadphoneKey.PAUSE); assertIs<SetState.Ended>(c.state.value)
+    }
+    /** Earbuds send pause when they are taken out and play when they are back in. */
+    @Test fun puttingAnEarbudBackInStartsNothing() {
+        val c = started(); c.headphoneButton("dip", HeadphoneKey.PAUSE)
+        c.headphoneButton("dip", HeadphoneKey.PLAY); assertIs<SetState.Ended>(c.state.value)
+        c.headphoneButton("dip", HeadphoneKey.PLAY); assertIs<SetState.Running>(c.state.value)
+        c.headphoneButton("dip", HeadphoneKey.PLAY); assertIs<SetState.Ended>(c.state.value)   // some buttons only send play
+        c.headphoneButton("dip", HeadphoneKey.PLAY); assertIs<SetState.Running>(c.state.value)
+    }
+
+    /** Then the first one counts, as Sounds and the editor show it. */
+    @Test fun anotherVoiceInsteadOfTheOneThatIsGone() {
+        repo.setSettings(Settings(voice = "gone", cues = Cues.BOTH))
+        assertEquals("test", (started(files = TestVoice()).state.value as SetState.Running).settings.voice)
     }
 
     @Test fun aVoiceThatIsGoneMeansBeeps() {

@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.reptempo.app.R
 import dev.reptempo.app.data.Repo
@@ -27,9 +29,11 @@ private val meanings = listOf(
     val options = remember(voices) { soundOptions(voices) }
     /** Counts the changes. Half a second after the last one, a rep plays with the new values. */
     var changes by remember { mutableIntStateOf(0) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(changes) {
         if (changes == 0) return@LaunchedEffect
         delay(500)
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return@LaunchedEffect   // the screen was turned off meanwhile
         control.preview(repo.lastUsed().copy(pitch = null, beat = null, cues = null, voice = null), repo.settings.value)
     }
     fun change(new: Settings) {

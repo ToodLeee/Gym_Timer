@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="last_used">Last used</string>
-    <string name="first_set">Your first set</string>
+    <string name="first_set">Start with</string>
     <string name="add_exercise">New exercise</string>
     <string name="search">Search</string>
     <string name="close_search">Close search</string>

@@ -77,7 +77,7 @@ signal\
 three quick ticks, rep done
 
 1. Pick the exercise. The app shows its saved timing and your last rep target.
-2. Press **Start**, or the button on your headphones while the app is open. A countdown of 10 seconds gives you time to settle in. Three louder beeps count you in.
+2. Press **Start**, or the button on your headphones while the app is open. A countdown of 10 seconds gives you time to settle in. Three double beeps count you in.
 3. The first signal starts rep one. For exercises that begin with the lift, such as pull-ups, that is the high beep for pull.
 4. Three quick ticks close each rep. When two reps are left you hear two bells instead, and before the final one a single bell.
 5. At your target three rising tones end the set, and the app stops.
@@ -94,7 +94,7 @@ Version 1 works with beeps alone. Each sound differs in more than one way (lengt
 
 | Meaning | Sound | How to remember it |
 | --- | --- | --- |
-| Get ready | a quiet beep every second, then three louder ones | like the start of a race |
+| Get ready | a quiet beep every second, then three louder double beeps | like the start of a race |
 | Lower now (eccentric) | one long, low beep (0.4 s) | low: down |
 | Hold now (pause) | one short, middle beep (0.2 s) | in between: stay |
 | Lift now (concentric) | one long, high beep (0.4 s) | high: up |

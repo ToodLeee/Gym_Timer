@@ -90,13 +90,13 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
 }
 
 /** The large card on top of a list: a small heading, a name, a line below it, facts and one button. */
-@Composable fun HighlightCard(label: String, name: String, line: String, facts: List<String>, button: String, onButton: () -> Unit, onClick: () -> Unit) {
+@Composable fun HighlightCard(label: String, name: String, line: String, facts: List<String>, button: String, onButton: () -> Unit, onClick: () -> Unit, onLongClick: () -> Unit) {
     val look = Theme.look
     val center = if (look.deco) Alignment.CenterHorizontally else Alignment.Start
     Column(
         Modifier.fillMaxWidth().surface(look.bigCard, look.highlightCard, look.highlightBorder?.let { BorderStroke(if (look.deco) 2.dp else 1.dp, it) })
             .then(if (look.deco) Modifier.drawBehind { rays(Color(0xFF1C4A43)) } else Modifier)
-            .clickable(role = Role.Button, onClick = onClick).padding(20.dp),
+            .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick).padding(20.dp),
         Arrangement.spacedBy(8.dp), center) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
             if (look.deco) { Rule(look.highlightLabel, Modifier.weight(1f)); Diamond(look.highlightLabel) }

@@ -23,8 +23,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.reptempo.app.play.SetState
+import dev.reptempo.app.play.headphoneKey
 import dev.reptempo.app.play.headphoneSession
-import dev.reptempo.app.play.isHeadphoneButton
+import dev.reptempo.app.play.phoneListener
 import dev.reptempo.app.ui.Host
 import dev.shared.design.DesignTheme
 import dev.shared.design.isLight
@@ -32,10 +33,12 @@ import dev.shared.design.tokensFor
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as App
-    private val askForNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private val askForNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed -> if (allowed) app.service.notifyAgain() }
 
     /** The exercise in the editor, for the headphone button. */
     private var openExercise: String? = null
+
+    private val phone = phoneListener { app.control.phoneRings() }
 
     /** For sounds to listen to. A running set has its own receiver in the service. */
     private val unplugged = object : BroadcastReceiver() {
@@ -69,12 +72,14 @@ class MainActivity : ComponentActivity() {
             // While the app is visible, the headphone button starts a set. During a set the service listens.
             val listening = settings.headphoneButton && state !is SetState.Running
             LifecycleStartEffect(listening) {
-                val session = if (listening) headphoneSession(this@MainActivity, playing = false) { app.control.headphoneButton(exerciseToStart()) } else null
+                val session = if (listening) headphoneSession(this@MainActivity, playing = false) { app.control.headphoneButton(exerciseToStart(), it) } else null
                 onStopOrDispose { session?.release() }
             }
             LifecycleStartEffect(Unit) {
+                val audio = getSystemService(AudioManager::class.java)
                 registerReceiver(unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
-                onStopOrDispose { unregisterReceiver(unplugged) }
+                audio.addOnModeChangedListener(mainExecutor, phone)
+                onStopOrDispose { unregisterReceiver(unplugged); audio.removeOnModeChangedListener(phone) }
             }
             DesignTheme(settings.design) { Host(app.repo, app.control, app.control.voices, onOpen = { openExercise = it }) }
         }
@@ -95,8 +100,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (!isHeadphoneButton(event.keyCode)) return super.dispatchKeyEvent(event)
-        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) return app.control.headphoneButton(exerciseToStart()) || super.dispatchKeyEvent(event)
+        val button = headphoneKey(event.keyCode) ?: return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) return app.control.headphoneButton(exerciseToStart(), button) || super.dispatchKeyEvent(event)
         return app.repo.settings.value.headphoneButton || super.dispatchKeyEvent(event)
     }
 }

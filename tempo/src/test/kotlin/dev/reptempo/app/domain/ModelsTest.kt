@@ -7,9 +7,10 @@ class ModelsTest {
     private val bench = catalog.first()
 
     @Test fun emptyJsonIsTheDefault() = assertEquals(Settings(), Json.decodeFromString<Settings>("{}"))
-    @Test fun repsComeFromSettingsUntilSet() {
-        assertEquals(8, bench.repsIn(Settings())); assertEquals(12, bench.repsIn(Settings(newReps = 12)))
-        assertEquals(5, bench.copy(reps = 5).repsIn(Settings(newReps = 12)))
+    @Test fun searchFindsEveryNameOfAnExercise() {
+        fun found(text: String) = catalog.filter { it.isFoundBy(text) }.map { it.id }
+        assertEquals(listOf("pull-up"), found("chin-up")); assertEquals(listOf("triceps-extension"), found(" Skull ")); assertEquals(listOf("machine-row"), found("chest-supported"))
+        assertEquals(40, found("").size); assertEquals(emptyList(), found("xyz"))
     }
     @Test fun oneProblemEach() {
         listOf(bench.copy(lower = 0), bench.copy(lift = 21), bench.copy(reps = 31), bench.copy(name = " "), bench.copy(name = "x".repeat(41)))

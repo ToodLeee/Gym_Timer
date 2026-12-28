@@ -20,7 +20,7 @@ class Repo(dir: File) {
     private var saved: Map<String, Exercise> = exerciseStore.read()
         // One by one, so that an unreadable entry doesn't affect the others.
         .mapNotNull { runCatching { json.decodeFromJsonElement(Exercise.serializer(), it) }.getOrNull() }
-        .filter { problems(it).isEmpty() }.associateBy { it.id }
+        .filter { problems(it).isEmpty() && it != originals[it.id] }.associateBy { it.id }
 
     private val exerciseFlow = MutableStateFlow(list())
     private val settingsFlow = MutableStateFlow(settingsStore.read())
@@ -45,7 +45,11 @@ class Repo(dir: File) {
     fun isChanged(id: String): Boolean = !isOwn(id) && id in saved
 
     fun reset(id: String) { if (!isOwn(id)) put(saved - id) }
-    fun delete(id: String) { if (isOwn(id)) put(saved - id) }
+    fun delete(id: String) {
+        if (!isOwn(id)) return
+        put(saved - id)
+        if (settings.value.lastExerciseId == id) setSettings(settings.value.copy(lastExerciseId = null))
+    }
 
     fun copy(id: String): Exercise {
         val e = find(id)!!
@@ -53,7 +57,8 @@ class Repo(dir: File) {
     }
 
     fun create(): Exercise =
-        Exercise(newId(), "New exercise", Group.CHEST, FirstMove.LOWER, 5, 1, 3, 1, Word.DOWN, Word.HOLD, Word.PRESS).also(::save)
+        Exercise(newId(), "New exercise", Group.CHEST, FirstMove.LOWER, 5, 1, 3, 1, Word.DOWN, Word.HOLD, Word.PRESS,
+            settings.value.newEndless, settings.value.newReps).also(::save)
 
     fun setSettings(s: Settings) {
         settingsFlow.value = s

@@ -20,7 +20,7 @@ enum class Move { LOWER, HOLD, LIFT }
 sealed interface Sound {
     /** [quiet]: during the countdown */
     data class Beat(val hz: Double, val quiet: Boolean = false) : Sound
-    /** The last three seconds of the countdown. */
+    /** The last three seconds of the countdown. Two short tones, so that it isn't taken for a hold. */
     data class CountIn(val hz: Double) : Sound
     data class Turn(val move: Move, val hz: Double) : Sound
     data class RepDone(val hz: Double) : Sound
@@ -36,7 +36,7 @@ data class Note(val atMs: Int, val lengthMs: Int, val hz: Double)
 /** The tones a sound consists of. Change how something sounds here, and its level and colour in play/Tones.kt. */
 fun Sound.notes(): List<Note> = when (this) {
     is Sound.Beat -> listOf(Note(0, 50, hz))
-    is Sound.CountIn -> listOf(Note(0, 160, hz))
+    is Sound.CountIn -> List(2) { Note(it * 110, 70, hz) }
     is Sound.Turn -> when (move) {
         Move.LOWER, Move.LIFT -> listOf(Note(0, 400, hz))
         Move.HOLD -> listOf(Note(0, 200, hz))

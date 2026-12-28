@@ -43,7 +43,7 @@ fun soundOptions(voices: List<VoiceInfo>): List<Option> = listOf(
 
 val settingOptions: List<Option> = listOf(
     Option("Countdown", OptionGroup.SET, Kind.PICK, countdowns.map { "$it s" }, { countdowns.indexOf(it.countdownSec).coerceAtLeast(0) }, { s, i -> s.copy(countdownSec = countdowns[i]) }),
-    Option("New exercise", OptionGroup.SET, Kind.PICK, listOf("Endless") + REPS.map(::reps), { if (it.newEndless) 0 else it.newReps },
+    Option("New exercise starts with", OptionGroup.SET, Kind.PICK, listOf("Endless") + REPS.map(::reps), { if (it.newEndless) 0 else it.newReps },
         { s, i -> if (i == 0) s.copy(newEndless = true) else s.copy(newEndless = false, newReps = i) }),
     Option("Endless stops after", OptionGroup.SET, Kind.PICK, limits.map { if (it == null) "Never" else "$it min" }, { limits.indexOf(it.endlessLimitMin).coerceAtLeast(0) }, { s, i -> s.copy(endlessLimitMin = limits[i]) }),
     Option("Music", OptionGroup.DURING, Kind.PICK, listOf("Turned down", "Unchanged"), { it.music.ordinal }, { s, i -> s.copy(music = Music.entries[i]) }),

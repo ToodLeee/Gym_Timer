@@ -36,16 +36,14 @@ class SetService : Service() {
     private val unplugged = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = control.unplugged()
     }
-    private val phone = AudioManager.OnModeChangedListener { mode ->
-        if (mode == AudioManager.MODE_RINGTONE || mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) control.phoneRings()
-    }
+    private val phone = phoneListener { control.phoneRings() }
 
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Even a service that is no longer wanted has to show its notification once, or Android ends the app.
         val set = (application as App).service.waiting
-        startForeground(1, notification(set?.exercise), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        startForeground(1, notification(set?.exercise ?: (control.state.value as? SetState.Running)?.exercise), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         if (intent?.action == STOP) control.stop()
         else if (set != null) {
             listen(set.exercise, set.settings)
@@ -65,7 +63,7 @@ class SetService : Service() {
             setReferenceCounted(false)
             @Suppress("WakelockTimeout") acquire()   // an endless set may have no limit; released when the set ends
         }
-        if (s.headphoneButton) session = headphoneSession(this, playing = true) { control.headphoneButton(null) }
+        if (s.headphoneButton) session = headphoneSession(this, playing = true) { control.headphoneButton(null, it) }
         Log.i(TAG, "set started: ${e.id}")
     }
 
@@ -108,16 +106,25 @@ class SetService : Service() {
     }
 }
 
-fun isHeadphoneButton(keyCode: Int) = keyCode in
-    setOf(KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP)
+/** Null: not a headphone button. */
+fun headphoneKey(keyCode: Int): HeadphoneKey? = when (keyCode) {
+    KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> HeadphoneKey.TOGGLE
+    KeyEvent.KEYCODE_MEDIA_PLAY -> HeadphoneKey.PLAY
+    KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP -> HeadphoneKey.PAUSE
+    else -> null
+}
+
+fun phoneListener(onCall: () -> Unit) = AudioManager.OnModeChangedListener { mode ->
+    if (mode == AudioManager.MODE_RINGTONE || mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) onCall()
+}
 
 /** Wireless headphones send their button to a media session, not to the screen. Android chooses the app that played sound last. */
-fun headphoneSession(context: Context, playing: Boolean, onButton: () -> Unit) = MediaSession(context, "set").apply {
+fun headphoneSession(context: Context, playing: Boolean, onButton: (HeadphoneKey) -> Unit) = MediaSession(context, "set").apply {
     setCallback(object : MediaSession.Callback() {
         override fun onMediaButtonEvent(intent: Intent): Boolean {
             val key = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
-            if (!isHeadphoneButton(key.keyCode)) return false
-            if (key.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0) onButton()
+            val button = headphoneKey(key.keyCode) ?: return false
+            if (key.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0) onButton(button)
             return true
         }
     })
@@ -146,6 +153,9 @@ class AndroidService(private val context: Context) : ServiceSwitch {
         running = true
         set.onReady()
     }
+
+    /** The first time, the permission for the notification comes only after it was sent. */
+    fun notifyAgain() { if (running) context.startService(Intent(context, SetService::class.java)) }
 
     override fun stop() {
         waiting = null

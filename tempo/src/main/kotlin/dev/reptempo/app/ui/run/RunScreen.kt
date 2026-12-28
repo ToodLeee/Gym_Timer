@@ -36,13 +36,13 @@ import dev.shared.design.*
 
 /** The screen has no clock of its own: every frame asks the sound where it is. */
 @Composable private fun Running(e: Exercise, s: Settings, control: SetControl) {
-    val ms = remember(e, s) { mutableIntStateOf(0) }
+    val ms = remember(e, s) { mutableIntStateOf(control.positionMs()) }
     LaunchedEffect(e, s) { while (true) withFrameNanos { ms.intValue = control.positionMs() } }
     val text by remember(e, s) { derivedStateOf { runText(e, s, ms.intValue) } }
     val progress = remember(e, s) { derivedStateOf { progressAt(e, s, ms.intValue) } }
     val stage by remember(e, s) { derivedStateOf { progress.value.stage } }
     val rep by remember(e, s) { derivedStateOf { progress.value.rep } }
-    val counting = stage == Stage.COUNTDOWN || stage == Stage.LEAD_IN && !e.isEndless(s)
+    val counting = stage == Stage.COUNTDOWN || stage == Stage.LEAD_IN && !e.endless
     var asking by remember { mutableStateOf(false) }
     val careful = afterAMoment()
     BackHandler { asking = true }
@@ -52,7 +52,7 @@ import dev.shared.design.*
             StatePill(e.name)
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Words(text.repLine, size = 26, display = true, align = TextAlign.Center)
-                if (!counting && !e.isEndless(s)) Dots(rep ?: e.repsIn(s), e.repsIn(s))
+                if (!counting && !e.endless) Dots(rep ?: e.reps, e.reps)
             }
             Box(Modifier.weight(1f), Alignment.Center) {
                 if (counting) BigWord(text.big, above = text.above, largest = 200) else BigWord(text.big, below = text.below ?: " ")
@@ -66,7 +66,7 @@ import dev.shared.design.*
                     Words(text.below.orEmpty(), size = 22, color = lowerQuiet, align = TextAlign.Center)
                 }
             } else {
-                val path = remember(e, s, rep) { pathOf(e, s, rep ?: e.repsIn(s)) }
+                val path = remember(e, s, rep) { pathOf(e, s, rep ?: e.reps) }
                 Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
                     WeightPath(path.turns, path.beats, Modifier.fillMaxWidth().heightIn(max = 176.dp).fillMaxHeight()) {
                         if (progress.value.stage == Stage.ENDED) 1f else progress.value.repMs / path.lengthMs
@@ -86,14 +86,14 @@ import dev.shared.design.*
     BackHandler(onBack = onClose)
     val (e, s) = end.exercise to end.settings
     val line = when {
-        !e.isEndless(s) -> if (end.reachedTarget) reps(end.reps) else stringResource(R.string.reps_of, end.reps, e.repsIn(s))
+        !e.endless -> if (end.reachedTarget) reps(end.reps) else stringResource(R.string.reps_of, end.reps, e.reps)
         end.reachedTarget -> stringResource(R.string.time_limit)
         else -> stringResource(R.string.endless)
     }
     Backdrop(
         upper = {
             StatePill(e.name)
-            if (!e.isEndless(s)) Dots(end.reps, e.repsIn(s))
+            if (!e.endless) Dots(end.reps, e.reps)
             Box(Modifier.weight(1f), Alignment.Center) { BigWord(stringResource(if (end.reachedTarget) R.string.done else R.string.stopped), below = line) }
         },
         lower = {
@@ -107,7 +107,7 @@ import dev.shared.design.*
 private class RepPath(val turns: List<Offset>, val beats: List<Offset>, val lengthMs: Float)
 
 private fun pathOf(e: Exercise, s: Settings, rep: Int): RepPath {
-    val phases = e.phases(s, rep)
+    val phases = e.phases(rep)
     val length = phases.sumOf { it.lengthMs }.toFloat()
     val every = when (e.withOptions(s).beat) { Beat.SECOND -> 1000; Beat.OFF -> null; else -> 500 }
     val turns = mutableListOf(Offset(0f, phases.first().from))

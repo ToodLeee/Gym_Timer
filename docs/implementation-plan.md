@@ -7,6 +7,9 @@
 > - **Left out because nothing needed them:** navigation-compose, `FakeSetControl` and the sound test screen.
 > - **Added:** the `WAKE_LOCK` permission, so that the beat goes on with the screen off, and `close()` and `quiet()` in `SetControl`.
 > - **Sideways:** the status bar is hidden during a set.
+> - **Reps:** every exercise has its own reps and set type. *New exercise starts with* is about new ones only, so no null for "as in Settings".
+> - **Headphones:** pause and stop only ever end a set. After such an end, the first play is ignored, because earbuds send it when they are put back in.
+> - **Count-in:** three double beeps, because a single one sounded almost like hold.
 > - **Release:** `assembleRelease` is shrunk and reads the key from `keystore.properties`; without that file it is signed like a debug version.
 > - **Open:** everything that needs a real device and your own signing key, see `tablet-test.md`.
 

@@ -33,7 +33,7 @@ private class Picker(val title: String, val options: List<String>, val selected:
     val e = exercises.find { it.id == id } ?: return LaunchedEffect(Unit) { onBack() }
     var picker by remember { mutableStateOf<Picker?>(null) }
     var asking by remember { mutableStateOf(false) }
-    val endless = e.isEndless(s)
+    val endless = e.endless
 
     Page(e.name, onBack,
         action = { if (repo.isChanged(id)) TextAction(stringResource(R.string.reset), { asking = true }, color = Color(Theme.tokens.quietText)) },
@@ -41,11 +41,11 @@ private class Picker(val title: String, val options: List<String>, val selected:
             OutlineButton(stringResource(R.string.hear_one_rep), { control.preview(e, s) }, Modifier.weight(1f))
             MainButton(stringResource(R.string.start), { control.start(id) }, Modifier.weight(1f), Icons.Play)
         }) {
-        SummaryCard(summary(e, s))
+        SummaryCard(summary(e))
 
         CardFrame {
             GroupHead(Icons.Clock, stringResource(R.string.timing), 1)
-            val phases = e.phases(s)
+            val phases = e.phases()
             val count = stringResource(R.string.count)
             PhaseBar(phases.map { Triple(e.wordOf(it.stage)?.big ?: count, it.lengthMs, it.stage.ordinal - Stage.LOWER.ordinal) })
             Spacer(Modifier.height(6.dp))
@@ -86,7 +86,7 @@ private class Picker(val title: String, val options: List<String>, val selected:
         CardFrame {
             Choice(listOf(stringResource(R.string.counted_set), stringResource(R.string.endless)), if (endless) 1 else 0) { repo.save(e.copy(endless = it == 1)) }
             if (!endless) {
-                val n = e.repsIn(s)
+                val n = e.reps
                 Spacer(Modifier.height(6.dp))
                 StepperRow(stringResource(R.string.reps), "$n", stringResource(R.string.fewer_reps), stringResource(R.string.more_reps),
                     onLess = { repo.save(e.copy(reps = n - 1)) }.takeIf { n > REPS.first }, onMore = { repo.save(e.copy(reps = n + 1)) }.takeIf { n < REPS.last }, icon = Icons.Repeat)

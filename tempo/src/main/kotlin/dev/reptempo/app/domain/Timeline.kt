@@ -17,17 +17,17 @@ data class Phase(val stage: Stage, val lengthMs: Int, val from: Float, val to: F
 const val LEAD_IN_MS = 500
 const val CLOSING_MS = 1500
 
-/** Without a null in pitch, beat, endless, reps and cues. Without a voice the cues are beeps. */
+/** Without a null in pitch, beat and cues. Without a voice the cues are beeps. */
 fun Exercise.withOptions(s: Settings): Exercise {
     val voice = voice ?: s.voice
     return copy(
-        pitch = pitch ?: s.pitch, beat = beat ?: s.beat, endless = isEndless(s), reps = repsIn(s),
+        pitch = pitch ?: s.pitch, beat = beat ?: s.beat,
         voice = voice, cues = if (voice == null) Cues.BEEPS else cues ?: s.cues)
 }
 
 /** The phases of rep [rep], counted from 1, or of any rep without the extra push time. */
-fun Exercise.phases(s: Settings, rep: Int? = null): List<Phase> {
-    val extra = if (rep != null && !isEndless(s) && rep > repsIn(s) - 3) extraLift else 0
+fun Exercise.phases(rep: Int? = null): List<Phase> {
+    val extra = if (rep != null && !endless && rep > reps - 3) extraLift else 0
     val lowering = Phase(Stage.LOWER, lower * 500, 1f, 0f)
     val lifting = Phase(Stage.LIFT, (lift + extra) * 500, 0f, 1f)
     val (first, last) = if (firstMove == FirstMove.LOWER) lowering to lifting else lifting to lowering
@@ -36,22 +36,22 @@ fun Exercise.phases(s: Settings, rep: Int? = null): List<Phase> {
 }
 
 /** All reps without the countdown. Null for endless. */
-fun setMs(e: Exercise, s: Settings): Int? =
-    if (e.isEndless(s)) null else (1..e.repsIn(s)).sumOf { rep -> e.phases(s, rep).sumOf { it.lengthMs } }
+fun setMs(e: Exercise): Int? =
+    if (e.endless) null else (1..e.reps).sumOf { rep -> e.phases(rep).sumOf { it.lengthMs } }
 
 fun setSections(exercise: Exercise, s: Settings, clipMs: (Say) -> Int): Sequence<Section> {
     val e = exercise.withOptions(s)
     val write = Writer(e, s, clipMs)
     return sequence {
         yield(Section(LEAD_IN_MS, emptyList()))
-        if (e.endless!!) {
+        if (e.endless) {
             val reps = endlessReps(e, s)
             var n = 0L
             while (reps == null || n++ < reps) yield(write.rep(null))
             yield(write.closing())
         } else {
             yield(write.countdown())
-            for (n in 1..e.reps!!) yield(write.rep(n))
+            for (n in 1..e.reps) yield(write.rep(n))
         }
     }
 }
@@ -115,10 +115,10 @@ private class Writer(val e: Exercise, val s: Settings, val clipMs: (Say) -> Int)
 
     /** [n]: counted from 1, null in an endless set. */
     fun rep(n: Int?): Section {
-        val left = n?.let { e.reps!! - it }
+        val left = n?.let { e.reps - it }
         val events = mutableListOf<Event>()
         var at = 0
-        for (phase in e.phases(s, n)) {
+        for (phase in e.phases(n)) {
             val closing = phase.stage == Stage.COUNT && left == 0
             if (phase.stage == Stage.COUNT) events += endOfRep(at, phase.lengthMs, n, left) else events += Event(at, cue(phase.stage))
             if (beeps && !closing) events += beats(phase, at)
@@ -202,25 +202,25 @@ private class Writer(val e: Exercise, val s: Settings, val clipMs: (Say) -> Int)
 data class Progress(val stage: Stage, val leftMs: Int, val next: Stage?, val rep: Int?, val repMs: Int, val height: Float)
 
 fun progressAt(e: Exercise, s: Settings, ms: Int): Progress {
-    val endless = e.isEndless(s)
-    val first = e.phases(s).first()
+    val endless = e.endless
+    val first = e.phases().first()
     var at = ms - LEAD_IN_MS
     if (at < 0) return Progress(Stage.LEAD_IN, -at, if (endless) first.stage else Stage.COUNTDOWN, null, 0, first.from)
     if (endless) {
         val limit = endlessReps(e, s)
-        return if (limit != null && at / e.repMs >= limit) ended(e, s) else inRep(e.phases(s), at % e.repMs, null, last = false)
+        return if (limit != null && at / e.repMs >= limit) ended(e) else inRep(e.phases(), at % e.repMs, null, last = false)
     }
     val countdown = s.countdownSec * 1000
     if (at < countdown) return Progress(Stage.COUNTDOWN, countdown - at, first.stage, null, 0, first.from)
     at -= countdown
-    for (rep in 1..e.repsIn(s)) {
-        val phases = e.phases(s, rep)
+    for (rep in 1..e.reps) {
+        val phases = e.phases(rep)
         val length = phases.sumOf { it.lengthMs }
-        val last = rep == e.repsIn(s)
+        val last = rep == e.reps
         if (at < length - if (last) phases.last().lengthMs else 0) return inRep(phases, at, rep, last)
         at -= length
     }
-    return ended(e, s)
+    return ended(e)
 }
 
 private fun inRep(phases: List<Phase>, at: Int, rep: Int?, last: Boolean): Progress {
@@ -237,13 +237,13 @@ private fun inRep(phases: List<Phase>, at: Int, rep: Int?, last: Boolean): Progr
     error("$at ms is after the rep")
 }
 
-private fun ended(e: Exercise, s: Settings) = Progress(Stage.ENDED, 0, null, null, e.repMs, e.phases(s).last().to)
+private fun ended(e: Exercise) = Progress(Stage.ENDED, 0, null, null, e.repMs, e.phases().last().to)
 
 /** Reps finished after [ms] of a counted set. A rep counts once its last movement is over. */
 fun repsDone(e: Exercise, s: Settings, ms: Int): Int {
     val p = progressAt(e, s, ms)
     return when {
-        p.stage == Stage.ENDED -> e.repsIn(s)
+        p.stage == Stage.ENDED -> e.reps
         p.rep == null -> 0
         p.stage == Stage.COUNT -> p.rep
         else -> p.rep - 1

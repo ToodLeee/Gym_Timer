@@ -67,3 +67,15 @@ val catalog: List<Exercise> = listOf(
     lift("cable-crunch", "Cable crunch", CORE, CRUNCH to 1.5, SQUEEZE to 1.0, UP to 2.0, 0.5),
     lift("pallof-press", "Pallof press", CORE, PUSH to 1.0, Word.HOLD to 2.0, IN to 1.0, 0.5),
 )
+
+/** The full names from docs/tempo-design.md where the list shows a shorter one. */
+private val fullNames = mapOf(
+    "bench-press" to "Bench press, barbell", "incline-bench-press" to "Incline bench press, barbell",
+    "chest-press-machine" to "Chest press machine, flat or incline", "military-press" to "Military press, barbell",
+    "lateral-raise" to "Lateral raise, cable or dumbbell", "pull-up" to "Pull-up or chin-up",
+    "machine-row" to "Machine or chest-supported row", "biceps-curl" to "Biceps curl, cable, dumbbell or bar",
+    "triceps-extension" to "Overhead triceps extension or skull crusher",
+)
+
+/** By the shown name or the full one. */
+fun Exercise.isFoundBy(text: String): Boolean = listOfNotNull(name, fullNames[id]).any { it.contains(text.trim(), ignoreCase = true) }

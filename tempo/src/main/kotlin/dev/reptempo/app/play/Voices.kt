@@ -23,7 +23,7 @@ val everySay: List<Say> = Word.entries.map { Say.Cue(it) } + (1..30).map { Say.N
 
 fun fileName(say: Say): String = when (say) {
     is Say.Cue -> say.word.small
-    is Say.Number -> "n%02d".format(say.n)
+    is Say.Number -> "n" + "${say.n}".padStart(2, '0')
     Say.GetReady -> "get_ready"
     Say.TwoMore -> "two_more"
     Say.LastOne -> "last_one"
