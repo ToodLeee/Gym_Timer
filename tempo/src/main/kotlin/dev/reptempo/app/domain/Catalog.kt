@@ -77,5 +77,8 @@ private val fullNames = mapOf(
     "triceps-extension" to "Overhead triceps extension or skull crusher",
 )
 
-/** By the shown name or the full one. */
-fun Exercise.isFoundBy(text: String): Boolean = listOfNotNull(name, fullNames[id]).any { it.contains(text.trim(), ignoreCase = true) }
+/** By the shown name or the full one. "pull up" and "pullup" find "Pull-up" too. */
+fun Exercise.isFoundBy(text: String): Boolean {
+    fun plain(s: String) = s.lowercase().filter(Char::isLetterOrDigit)
+    return listOfNotNull(name, fullNames[id]).any { plain(text) in plain(it) }
+}

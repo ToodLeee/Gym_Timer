@@ -10,6 +10,8 @@ class ModelsTest {
     @Test fun searchFindsEveryNameOfAnExercise() {
         fun found(text: String) = catalog.filter { it.isFoundBy(text) }.map { it.id }
         assertEquals(listOf("pull-up"), found("chin-up")); assertEquals(listOf("triceps-extension"), found(" Skull ")); assertEquals(listOf("machine-row"), found("chest-supported"))
+        for (text in listOf("pull up", "pullup", "Pull-Up", "chin up")) assertEquals(listOf("pull-up"), found(text), text)
+        assertEquals(listOf("one-arm-row"), found("one arm"))
         assertEquals(40, found("").size); assertEquals(emptyList(), found("xyz"))
     }
     @Test fun oneProblemEach() {

@@ -39,8 +39,10 @@ class LiveSetControl(
     /** Counts up with everything that plays, so that late messages of something older are ignored. */
     private var turn = 0
 
-    /** Earbuds send pause when they are taken out. The play they send when they are back in must not start a set. */
-    private var pausedByHeadphones = false
+    /** Earbuds send pause when they are taken out. The play they send when they are back in must neither start nor end a set. */
+    private var ignorePlay = false
+    /** The last key was such a play. Then a pause comes from a button that sends both in turns, not from an earbud. */
+    private var ignoredPlay = false
 
     override fun start(exerciseId: String) {
         val exercise = repo.find(exerciseId) ?: return
@@ -49,7 +51,6 @@ class LiveSetControl(
         val settings = repo.settings.value
         val (e, s) = withExistingVoice(exercise, settings)
         repo.setSettings(settings.copy(lastExerciseId = exerciseId))
-        pausedByHeadphones = false
         val mine = ++turn
         flow.value = SetState.Running(e, s)
         service.start(e, s) {
@@ -70,7 +71,7 @@ class LiveSetControl(
         val (e, s) = flow.value as? SetState.Running ?: return
         val reps = if (e.endless) 0 else if (heardAll) e.reps else repsDone(e, s, player.positionMs())
         // After the last rep only the melody is left: whoever stops then has finished the set.
-        val reachedTarget = heardAll || !e.endless && reps == e.reps
+        val reachedTarget = heardAll || progressAt(e, s, player.positionMs()).stage == Stage.ENDED
         turn++
         player.stop()
         focus.release()
@@ -96,10 +97,13 @@ class LiveSetControl(
     /** Stops the set, or starts [openExerciseId]; pause never starts one. False if the button belongs to another app. */
     fun headphoneButton(openExerciseId: String?, key: HeadphoneKey = HeadphoneKey.TOGGLE): Boolean {
         if (!repo.settings.value.headphoneButton) return false
+        val running = flow.value is SetState.Running
+        val ignore = key == HeadphoneKey.PLAY && ignorePlay
+        ignorePlay = key == HeadphoneKey.PAUSE && (running || !ignoredPlay)
+        ignoredPlay = ignore
         when {
-            flow.value is SetState.Running -> { stop(); pausedByHeadphones = key == HeadphoneKey.PAUSE }
-            key == HeadphoneKey.PAUSE -> {}
-            key == HeadphoneKey.PLAY && pausedByHeadphones -> pausedByHeadphones = false
+            ignore -> {}
+            running || key == HeadphoneKey.PAUSE -> silence()
             else -> start(openExerciseId ?: return false)
         }
         return true

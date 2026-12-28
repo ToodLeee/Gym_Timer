@@ -50,6 +50,12 @@ class LiveSetControlTest {
         assertEnded(c, true); assertEquals(8, (c.state.value as SetState.Ended).reps)
     }
 
+    @Test fun stopDuringTheMelodyOfAnEndlessSet() {
+        repo.save(repo.find("dip")!!.copy(endless = true)); repo.setSettings(Settings(endlessLimitMin = 15))
+        val c = started("dip"); player.ms = 500 + 15 * 60_000 - 100; c.stop(); assertEnded(c, false)
+        c.start("dip"); service.ready!!(); player.ms = 500 + 15 * 60_000 + 700; c.stop(); assertEnded(c, true)
+    }
+
     @Test fun startDuringASet() {
         val c = started(); val old = player.onEnd
         c.start("dip"); service.ready!!()
@@ -94,10 +100,23 @@ class LiveSetControlTest {
 
     @Test fun pauseNeverStartsASet() {
         val c = control()
-        c.headphoneButton("dip", HeadphoneKey.PAUSE); assertIs<SetState.Idle>(c.state.value)
         c.headphoneButton("dip", HeadphoneKey.PLAY); assertIs<SetState.Running>(c.state.value)
-        c.headphoneButton("dip", HeadphoneKey.PAUSE); assertIs<SetState.Ended>(c.state.value)
-        c.headphoneButton("dip", HeadphoneKey.PAUSE); assertIs<SetState.Ended>(c.state.value)
+        repeat(3) { c.headphoneButton("dip", HeadphoneKey.PAUSE); assertIs<SetState.Ended>(c.state.value) }
+    }
+    @Test fun anEarbudOutAndInWithoutASet() {
+        val c = control(); c.preview(catalog[0], Settings())
+        c.headphoneButton("dip", HeadphoneKey.PAUSE); assertNull(player.next); assertFalse(focus.held)
+        c.headphoneButton("dip", HeadphoneKey.PLAY); assertIs<SetState.Idle>(c.state.value)
+    }
+    @Test fun anEarbudBackInDoesNotEndASetStartedMeanwhile() {
+        val c = started(); c.headphoneButton("dip", HeadphoneKey.PAUSE); c.start("dip")
+        c.headphoneButton("dip", HeadphoneKey.PLAY); assertIs<SetState.Running>(c.state.value)
+        c.headphoneButton("dip", HeadphoneKey.PLAY); assertIs<SetState.Ended>(c.state.value)
+    }
+    /** Some buttons send play and pause in turns, whatever the app does. They must not get stuck. */
+    @Test fun aButtonThatAlternatesCanStillStart() {
+        val c = control(); val states = List(4) { listOf(HeadphoneKey.PAUSE, HeadphoneKey.PLAY)[it % 2] }.map { c.headphoneButton("dip", it); c.state.value is SetState.Running }
+        assertEquals(listOf(false, false, false, true), states)
     }
     /** Earbuds send pause when they are taken out and play when they are back in. */
     @Test fun puttingAnEarbudBackInStartsNothing() {
