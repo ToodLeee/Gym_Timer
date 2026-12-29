@@ -30,11 +30,11 @@ internal data class Look(
     /** Jost runs smaller than the other two. */
     val bodyScale: Float,
     val displayWeight: FontWeight,
-    val card: Shape, val bigCard: Shape, val button: Shape, val bigButton: Shape, val small: Shape, val pill: Shape,
+    val card: Shape, val button: Shape, val bigButton: Shape, val small: Shape, val pill: Shape,
     val outline: Color, val field: Color, val switchOff: Color, val thumbOn: Color, val thumbOff: Color,
+    /** Selected, but next to something more important. */
+    val quietOn: Color,
     val chip: Color, val onChip: Color, val track: Color, val tabs: Color, val filter: Color, val onFilter: Color, val playMark: Color,
-    val highlightCard: Color, val highlightBorder: Color?, val highlightLabel: Color, val highlightName: Color, val highlightQuiet: Color,
-    val highlightChip: Color, val highlightButton: Color, val onHighlightButton: Color,
     val summary: Color, val onSummary: Color, val summaryNumber: Color, val summaryTotal: Color,
     val activePill: Color, val onActivePill: Color, val markOn: Color, val markOff: Color,
     /** The lower half of the running set: text, and the path of the weight. */
@@ -55,33 +55,27 @@ private val Limelight = FontFamily(Font(R.font.limelight))
 
 private val SignalLook = Look(
     Inter, Inter, 1f, FontWeight.ExtraBold,
-    card = RoundedCornerShape(22.dp), bigCard = RoundedCornerShape(28.dp), button = RoundedCornerShape(20.dp), bigButton = RoundedCornerShape(30.dp), small = RoundedCornerShape(12.dp), pill = CircleShape,
+    card = RoundedCornerShape(22.dp), button = RoundedCornerShape(20.dp), bigButton = RoundedCornerShape(30.dp), small = RoundedCornerShape(12.dp), pill = CircleShape,
     outline = Color(0xFFE3E6EB), field = Color(0xFFEEF0F3), switchOff = Color(0xFF8A929D), thumbOn = Color.White, thumbOff = Color.White,
-    chip = Color(0xFFEEF0F3), onChip = Color(0xFF14171C), track = Color(0xFFEEF0F3), tabs = Color.White, filter = Color.White, onFilter = Color(0xFF5B6470), playMark = Color(0xFF14171C),
-    highlightCard = Color(0xFF14171C), highlightBorder = null, highlightLabel = Color(0xFFFFB59E), highlightName = Color.White, highlightQuiet = Color(0xFFC9CED6),
-    highlightChip = Color(0xFF2A2F37), highlightButton = Color(0xFFD4380D), onHighlightButton = Color.White,
+    quietOn = Color(0xFFDDE1E7), chip = Color(0xFFEEF0F3), onChip = Color(0xFF14171C), track = Color(0xFFEEF0F3), tabs = Color.White, filter = Color.White, onFilter = Color(0xFF5B6470), playMark = Color(0xFF14171C),
     summary = Color(0xFF14171C), onSummary = Color.White, summaryNumber = Color(0xFFA9BDFF), summaryTotal = Color(0xFFFFB59E),
     activePill = Color(0xFFFFE8E0), onActivePill = Color(0xFF9A2A0A), markOn = Color(0xFFD4380D), markOff = Color(0xFFDCE0E6),
     lower = Color.White, onLower = Color(0xFF14171C), lowerQuiet = Color(0xFF5B6470), pathDone = Color(0xFFD4380D), pathLeft = Color(0xFFC3C9D1), pathDots = Color(0xFF5B6470), deco = false)
 
 private val NightLook = Look(
     Manrope, Manrope, 1f, FontWeight.ExtraBold,
-    card = RoundedCornerShape(22.dp), bigCard = RoundedCornerShape(28.dp), button = RoundedCornerShape(20.dp), bigButton = RoundedCornerShape(30.dp), small = RoundedCornerShape(12.dp), pill = CircleShape,
+    card = RoundedCornerShape(22.dp), button = RoundedCornerShape(20.dp), bigButton = RoundedCornerShape(30.dp), small = RoundedCornerShape(12.dp), pill = CircleShape,
     outline = Color(0xFF2A2F37), field = Color(0xFF2A2F37), switchOff = Color(0xFF3A414C), thumbOn = Color(0xFF14110A), thumbOff = Color(0xFFA3ABB8),
-    chip = Color(0xFF2B2112), onChip = Color(0xFFFFB020), track = Color(0xFF0D0F12), tabs = Color(0xFF171A1F), filter = Color(0xFF171A1F), onFilter = Color(0xFFA3ABB8), playMark = Color(0xFFF2F4F7),
-    highlightCard = Color(0xFF171A1F), highlightBorder = Color(0xFF2A2F37), highlightLabel = Color(0xFFFFB020), highlightName = Color(0xFFFFB020), highlightQuiet = Color(0xFFA3ABB8),
-    highlightChip = Color(0xFF2A2F37), highlightButton = Color(0xFFFFB020), onHighlightButton = Color(0xFF14110A),
+    quietOn = Color(0xFF3A414C), chip = Color(0xFF2B2112), onChip = Color(0xFFFFB020), track = Color(0xFF0D0F12), tabs = Color(0xFF171A1F), filter = Color(0xFF171A1F), onFilter = Color(0xFFA3ABB8), playMark = Color(0xFFF2F4F7),
     summary = Color(0xFF2B2112), onSummary = Color(0xFFFFE3AE), summaryNumber = Color(0xFFFFB020), summaryTotal = Color(0xFFFFB020),
     activePill = Color(0xFF14110A), onActivePill = Color(0xFFFFB020), markOn = Color(0xFF14110A), markOff = Color(0x4014110A),
     lower = Color(0xFFFFB020), onLower = Color(0xFF14110A), lowerQuiet = Color(0xFF4A3606), pathDone = Color(0xFF14110A), pathLeft = Color(0xFFAF7A19), pathDots = Color(0xFF4A3606), deco = false)
 
 private val DecoLook = Look(
     Limelight, Jost, 1.1f, FontWeight.Normal,
-    card = SteppedShape(5.dp), bigCard = SteppedShape(8.dp), button = SteppedShape(5.dp), bigButton = SteppedShape(8.dp), small = CutShape(6.dp), pill = CutShape(8.dp),
+    card = SteppedShape(5.dp), button = SteppedShape(5.dp), bigButton = SteppedShape(8.dp), small = CutShape(6.dp), pill = CutShape(8.dp),
     outline = Color(0xFF3B625A), field = Color(0xFF24504A), switchOff = Color(0xFF24504A), thumbOn = Color(0xFF071D1A), thumbOff = Color(0xFFB4C9C1),
-    chip = Color(0xFF24504A), onChip = Color(0xFFF8F1DF), track = Color(0xFF071D1A), tabs = Color(0xFF071D1A), filter = Color(0xFF24504A), onFilter = Color(0xFFF8F1DF), playMark = Color(0xFFE2B95B),
-    highlightCard = Color(0xFF133A34), highlightBorder = Color(0xFFE2B95B), highlightLabel = Color(0xFFE2B95B), highlightName = Color(0xFFE2B95B), highlightQuiet = Color(0xFFF8F1DF),
-    highlightChip = Color.Transparent, highlightButton = Color(0xFFE2B95B), onHighlightButton = Color(0xFF071D1A),
+    quietOn = Color(0xFF2F655C), chip = Color(0xFF24504A), onChip = Color(0xFFF8F1DF), track = Color(0xFF071D1A), tabs = Color(0xFF071D1A), filter = Color(0xFF24504A), onFilter = Color(0xFFF8F1DF), playMark = Color(0xFFE2B95B),
     summary = Color(0xFFF8F1DF), onSummary = Color(0xFF071D1A), summaryNumber = Color(0xFF071D1A), summaryTotal = Color(0xFF071D1A),
     activePill = Color(0xFF071D1A), onActivePill = Color(0xFFE2B95B), markOn = Color(0xFF071D1A), markOff = Color.Transparent,
     lower = Color(0xFF0C2B27), onLower = Color(0xFFF8F1DF), lowerQuiet = Color(0xFFB4C9C1), pathDone = Color(0xFFE2B95B), pathLeft = Color(0xFF3B625A), pathDots = Color(0xFFB4C9C1), deco = true)

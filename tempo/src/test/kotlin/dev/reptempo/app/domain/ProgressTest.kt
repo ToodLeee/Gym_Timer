@@ -1,9 +1,10 @@
 package dev.reptempo.app.domain
 
+import dev.reptempo.app.counted
 import kotlin.test.*
 
 class ProgressTest {
-    private val bench = catalog.first()
+    private val bench = counted.first()
     private val s = Settings()
     private fun inRep(rep: Int, ms: Int) = 10_500 + (rep - 1) * 6000 + ms
 
@@ -35,7 +36,7 @@ class ProgressTest {
     }
 
     /** The picture and the sound come from the same phases: every signal lies exactly where the stage changes. */
-    @Test fun pictureMatchesTheSound() = catalog.map { it.copy(extraLift = 1) }.forEach { e ->
+    @Test fun pictureMatchesTheSound() = counted.map { it.copy(extraLift = 1) }.forEach { e ->
         var start = 0
         setSections(e, s) { 0 }.forEachIndexed { i, sec ->
             if (i >= 2) sec.events.filter { it.sound is Sound.Turn }.forEach {

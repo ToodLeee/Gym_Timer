@@ -89,34 +89,6 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
         .padding(horizontal = 16.dp, vertical = 12.dp), content = content)
 }
 
-/** The large card on top of a list: a small heading, a name, a line below it, facts and one button. */
-@Composable fun HighlightCard(label: String, name: String, line: String, facts: List<String>, button: String, onButton: () -> Unit, onClick: () -> Unit, onLongClick: () -> Unit) {
-    val look = Theme.look
-    val center = if (look.deco) Alignment.CenterHorizontally else Alignment.Start
-    Column(
-        Modifier.fillMaxWidth().surface(look.bigCard, look.highlightCard, look.highlightBorder?.let { BorderStroke(if (look.deco) 2.dp else 1.dp, it) })
-            .then(if (look.deco) Modifier.drawBehind { rays(Color(0xFF1C4A43)) } else Modifier)
-            .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick).padding(20.dp),
-        Arrangement.spacedBy(8.dp), center) {
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-            if (look.deco) { Rule(look.highlightLabel, Modifier.weight(1f)); Diamond(look.highlightLabel) }
-            Text(label.uppercase(), color = look.highlightLabel, style = capitals())
-            if (look.deco) { Diamond(look.highlightLabel); Rule(look.highlightLabel, Modifier.weight(1f)) }
-        }
-        FitWords(name, 44, 24, look.highlightName, if (look.deco) TextAlign.Center else TextAlign.Start)
-        Words(line, color = look.highlightQuiet, weight = if (look.deco) FontWeight.SemiBold else FontWeight.Medium, align = if (look.deco) TextAlign.Center else null)
-        if (look.deco) Words(facts.joinToString(" · "), size = 15, weight = FontWeight.Normal, color = Color(Theme.tokens.quietText), align = TextAlign.Center)
-        else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            facts.forEach { Box(Modifier.clip(look.pill).background(look.highlightChip).padding(horizontal = 11.dp, vertical = 5.dp)) { Words(it, size = 14, weight = FontWeight.Bold, color = Color(0xFFF2F4F7)) } }
-        }
-        Spacer(Modifier.height(4.dp))
-        ButtonBox(onButton, 60.dp, look.button, look.highlightButton, look.onHighlightButton) {
-            Icon(Icons.Play, null, Modifier.size(20.dp))
-            Words(button, size = 20, weight = FontWeight.ExtraBold)
-        }
-    }
-}
-
 @Composable internal fun ButtonBox(
     onClick: () -> Unit, height: Dp, shape: Shape, color: Color, onColor: Color, modifier: Modifier = Modifier.fillMaxWidth(),
     enabled: Boolean = true, border: BorderStroke? = null, content: @Composable () -> Unit,
@@ -163,7 +135,7 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
 /** [group]: 1 to 3, one of the colors for groups. */
 @Composable private fun GroupIcon(icon: ImageVector, group: Int) {
     val t = Theme.tokens
-    val (color, tile) = when (group) { 1 -> t.group1 to 0; 2 -> t.group2 to 2; else -> t.group3 to 1 }
+    val (color, tile) = when (group) { 1 -> t.group1 to 2; 2 -> t.group2 to 1; else -> t.group3 to 0 }
     if (Theme.look.deco) Icon(icon, null, Modifier.padding(horizontal = 4.dp).size(20.dp), Color(color))
     else Box(Modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(Color(t.phases[tile])), Alignment.Center) { Icon(icon, null, Modifier.size(16.dp), Color(t.onPhases[tile])) }
 }
@@ -259,17 +231,17 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
         Words("$percent %", Modifier.widthIn(min = 62.dp), size = 17, display = true, color = main, align = TextAlign.End)
     }
 
-/** Two or more choices side by side. */
-@Composable fun Choice(options: List<String>, selected: Int, onSelect: (Int) -> Unit) =
-    Row(Modifier.fillMaxWidth().clip(if (Theme.look.deco) Theme.look.pill else Theme.look.button).background(Theme.look.track).padding(4.dp), Arrangement.spacedBy(4.dp)) {
-        options.forEachIndexed { i, label -> Segment(label, i == selected, Modifier.weight(1f)) { onSelect(i) } }
+/** Two or more choices side by side. [onPage]: directly on the page, not on a card. [quiet]: next to something more important. */
+@Composable fun Choice(options: List<String>, selected: Int, onPage: Boolean = false, quiet: Boolean = false, onSelect: (Int) -> Unit) =
+    Row(Modifier.fillMaxWidth().clip(if (Theme.look.deco) Theme.look.pill else Theme.look.button).background(if (onPage) Color(Theme.tokens.card) else Theme.look.track).padding(4.dp), Arrangement.spacedBy(4.dp)) {
+        options.forEachIndexed { i, label -> Segment(label, i == selected, Modifier.weight(1f), quiet) { onSelect(i) } }
     }
 
-@Composable private fun Segment(label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+@Composable private fun Segment(label: String, on: Boolean, modifier: Modifier, quiet: Boolean = false, onClick: () -> Unit) {
     val t = Theme.tokens
-    Box(modifier.heightIn(min = 48.dp).clip(if (Theme.look.deco) Theme.look.pill else RoundedCornerShape(16.dp)).background(if (on) Color(t.main) else Color.Transparent)
-        .selectable(on, role = Role.RadioButton, onClick = onClick).padding(6.dp), Alignment.Center) {
-        Words(label, size = 15, weight = FontWeight.Bold, color = Color(if (on) t.onMain else t.quietText), align = TextAlign.Center)
+    Box(modifier.heightIn(min = 48.dp).clip(if (Theme.look.deco) Theme.look.pill else RoundedCornerShape(16.dp)).background(if (!on) Color.Transparent else if (quiet) Theme.look.quietOn else Color(t.main))
+        .selectable(on, role = Role.RadioButton, onClick = onClick).padding(horizontal = 2.dp, vertical = 6.dp), Alignment.Center) {
+        FitWords(label, 15, 10, Color(if (!on) t.quietText else if (quiet) t.text else t.onMain), TextAlign.Center, display = false)
     }
 }
 
@@ -293,27 +265,26 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
 @Composable fun FilterPill(text: String, on: Boolean, onClick: () -> Unit) {
     val t = Theme.tokens
     val look = Theme.look
-    Box(Modifier.heightIn(min = 48.dp).clip(look.pill).background(if (on) Color(t.main) else look.filter).selectable(on, role = Role.RadioButton, onClick = onClick)
+    Box(Modifier.heightIn(min = 48.dp).surface(look.pill, if (on) look.chip else look.filter, if (on) BorderStroke(2.dp, Color(t.main)) else null).selectable(on, role = Role.RadioButton, onClick = onClick)
         .padding(horizontal = 16.dp), Alignment.Center) {
-        Words(text, size = 15, weight = FontWeight.Bold, color = if (on) Color(t.onMain) else look.onFilter)
+        Words(text, size = 15, weight = FontWeight.Bold, color = if (on) look.onChip else look.onFilter)
     }
 }
 
-/** One entry of a list: name, a quiet line, an optional small label and a round play button. */
-@Composable fun ListRow(name: String, line: String, tag: String?, play: String, onPlay: () -> Unit, onClick: () -> Unit, onLongClick: () -> Unit) {
+/** One entry of a list: name, a quiet line, an optional small label, a star and a round play button. */
+@Composable fun ListRow(name: String, line: String, tag: String?, star: Boolean, starLabel: String, play: String, onPlay: () -> Unit, onStar: (Boolean) -> Unit, onClick: () -> Unit, onLongClick: () -> Unit) {
     val look = Theme.look
     val t = Theme.tokens
     Row(Modifier.fillMaxWidth().surface(look.card, Color(t.card), if (look.deco) BorderStroke(1.5.dp, look.outline) else null)
         .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick).padding(start = 18.dp, end = 13.dp, top = 11.dp, bottom = 11.dp),
-        Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
             Words(name, size = 18, display = true)
             Words(line, size = 14, weight = FontWeight.Medium, color = Color(t.quietText))
             if (tag != null) Words(tag, size = 12, weight = FontWeight.Bold, color = Color(t.group3))
         }
-        Box(Modifier.size(48.dp).clip(look.pill).background(look.field).clickable(role = Role.Button, onClick = onPlay), Alignment.Center) {
-            Icon(Icons.Play, play, Modifier.size(18.dp), look.playMark)
-        }
+        StarKey(star, starLabel, onStar)
+        PlayKey(play, onPlay)
     }
 }
 

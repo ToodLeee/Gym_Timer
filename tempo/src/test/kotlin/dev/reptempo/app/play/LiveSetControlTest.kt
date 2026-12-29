@@ -1,5 +1,6 @@
 package dev.reptempo.app.play
 
+import dev.reptempo.app.counted
 import dev.reptempo.app.data.Repo
 import dev.reptempo.app.domain.*
 import kotlin.test.*
@@ -8,7 +9,7 @@ import org.junit.rules.TemporaryFolder
 
 class LiveSetControlTest {
     @get:Rule val dir = TemporaryFolder()
-    private val repo by lazy { Repo(dir.root) }
+    private val repo by lazy { Repo(dir.root).apply { save(counted.first()) } }
 
     private val player = object : Player {
         var next: (() -> ShortArray?)? = null; var onEnd: (Boolean) -> Unit = {}; var ms = 0; var plays = 0
@@ -37,6 +38,7 @@ class LiveSetControlTest {
     }
     @Test fun stoppedBeforeTheServiceIsUp() { val c = control(); c.start("dip"); c.stop(); service.ready!!(); assertNull(player.next); assertEnded(c, false) }
     @Test fun musicUnchanged() { repo.setSettings(Settings(music = Music.UNCHANGED)); started(); assertFalse(focus.held); assertNotNull(player.next) }
+    @Test fun customRunsLikeAnyOther() { val c = started(CUSTOM_ID); assertNotNull(player.next); assertEquals(CUSTOM_ID, repo.lastUsed().id); c.stop(); c.start(CUSTOM_ID); assertIs<SetState.Running>(c.state.value) }
     @Test fun focusLost() { val c = started(); c.focusLost(); assertEnded(c, false) }
     @Test fun phoneRings() { val c = started(); c.phoneRings(); assertEnded(c, false) }
     @Test fun unplugged() { val c = started(); c.unplugged(); assertEnded(c, false) }

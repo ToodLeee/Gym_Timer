@@ -14,7 +14,7 @@ import dev.reptempo.app.domain.*
 import dev.reptempo.app.play.SetControl
 import dev.reptempo.app.ui.Page
 import dev.reptempo.app.ui.duration
-import dev.reptempo.app.ui.exercises.groupName
+import dev.reptempo.app.ui.timers.groupName
 import dev.reptempo.app.ui.options.beatNames
 import dev.reptempo.app.ui.options.cueNames
 import dev.reptempo.app.ui.options.pitchNames
@@ -49,11 +49,10 @@ private class Picker(val title: String, val options: List<String>, val selected:
             val count = stringResource(R.string.count)
             PhaseBar(phases.map { Triple(e.wordOf(it.stage)?.big ?: count, it.lengthMs, it.stage.ordinal - Stage.LOWER.ordinal) })
             Spacer(Modifier.height(6.dp))
-            val order = if (e.firstMove == FirstMove.LOWER) listOf(Stage.LOWER, Stage.HOLD, Stage.LIFT, Stage.COUNT) else listOf(Stage.LIFT, Stage.HOLD, Stage.LOWER, Stage.COUNT)
-            order.forEach { stage ->
-                val time = when (stage) { Stage.LOWER -> e.lower; Stage.HOLD -> e.hold; Stage.LIFT -> e.lift; else -> e.count }
-                fun set(n: Int) = repo.save(when (stage) { Stage.LOWER -> e.copy(lower = n); Stage.HOLD -> e.copy(hold = n); Stage.LIFT -> e.copy(lift = n); else -> e.copy(count = n) })
-                val range = if (stage == Stage.HOLD) HOLD else PHASE
+            e.order.forEach { stage ->
+                val time = e.time(stage)
+                fun set(n: Int) = repo.save(e.with(stage, n))
+                val range = rangeOf(stage)
                 val word = e.wordOf(stage)
                 val label = word?.big ?: count
                 val title = stringResource(R.string.word_title)

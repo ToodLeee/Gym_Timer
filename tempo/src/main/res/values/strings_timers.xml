@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_hint">Search</string>
+    <string name="nothing_found">No exercise with this name.</string>
+    <string name="group_chest">Chest</string>
+    <string name="group_shoulders">Shoulders</string>
+    <string name="group_back">Back</string>
+    <string name="group_legs">Legs</string>
+    <string name="group_arms">Arms</string>
+    <string name="group_core">Core</string>
+    <string name="changed">changed</string>
+    <string name="start_exercise">Start %1$s</string>
+    <string name="edit">Change</string>
+    <string name="copy">Copy</string>
+    <string name="delete">Delete</string>
+    <string name="delete_title">Delete this exercise?</string>
+    <string name="delete_text">“%1$s” is gone for good.</string>
+    <string name="group_other">Other</string>
+    <string name="mode_custom">Custom</string>
+    <string name="mode_routines">Routines</string>
+    <string name="mode_favorites">Favorites</string>
+    <string name="mode_all">All</string>
+    <string name="curve">One rep: %1$s. Drag a point to change it.</string>
+    <string name="down_first">Down first</string>
+    <string name="up_first">Up first</string>
+    <string name="until_i_stop">Until I stop</string>
+    <string name="favorite">Favorite: %1$s</string>
+    <string name="details">Name, words and sounds</string>
+    <string name="save">Save</string>
+    <string name="save_title">Save this timer</string>
+    <string name="save_to_favorites">Save to Favorites</string>
+    <string name="new_routine">New routine</string>
+    <string name="edit_routine">Edit routine</string>
+    <string name="delete_routine">Delete routine</string>
+    <string name="delete_routine_title">Delete this routine?</string>
+    <string name="delete_routine_text">“%1$s” is gone for good. Its exercises stay.</string>
+    <string name="no_routines">No routine yet. Tap + to make one.</string>
+    <string name="empty_routine">Tap “Edit routine” to add exercises.</string>
+    <string name="no_favorites">Tap the star of an exercise to keep it here.</string>
+</resources>

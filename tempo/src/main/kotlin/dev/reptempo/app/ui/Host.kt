@@ -18,47 +18,61 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.reptempo.app.R
 import dev.reptempo.app.data.Repo
+import dev.reptempo.app.domain.CUSTOM_ID
+import dev.reptempo.app.domain.Mode
 import dev.reptempo.app.domain.VoiceInfo
 import dev.reptempo.app.play.SetControl
 import dev.reptempo.app.play.SetState
 import dev.reptempo.app.ui.editor.EditorScreen
-import dev.reptempo.app.ui.exercises.ExercisesScreen
 import dev.reptempo.app.ui.options.SettingsScreen
 import dev.reptempo.app.ui.options.SoundsScreen
 import dev.reptempo.app.ui.run.RunScreen
+import dev.reptempo.app.ui.timers.RoutineScreen
+import dev.reptempo.app.ui.timers.TimerScreen
+import dev.reptempo.app.ui.timers.TimersScreen
 import dev.shared.design.IconAction
 import dev.shared.design.Icons
 import dev.shared.design.TabBar
 import dev.shared.design.Theme
 import dev.shared.design.Words
 
-/** The three tabs, the editor above them, and above everything the set. [onOpen] hears which exercise the editor shows. */
+/** The three tabs, one exercise or routine above them, and above everything the set. [onOpen] hears which timer is on the screen. */
 @Composable fun Host(repo: Repo, control: SetControl, voices: List<VoiceInfo>, onOpen: (String?) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var editor by rememberSaveable { mutableStateOf<String?>(null) }
+    var timer by rememberSaveable { mutableStateOf<String?>(null) }
+    /** The full editor of [timer]. */
+    var details by rememberSaveable { mutableStateOf(false) }
+    var routine by rememberSaveable { mutableStateOf<String?>(null) }
+    val lists by repo.lists.collectAsStateWithLifecycle()
     val state by control.state.collectAsStateWithLifecycle()
     val saved = rememberSaveableStateHolder()
-    LaunchedEffect(editor) { onOpen(editor) }
+    val onScreen = timer ?: CUSTOM_ID.takeIf { tab == 0 && routine == null && lists.mode == Mode.CUSTOM }
+    LaunchedEffect(onScreen) { onOpen(onScreen) }
 
     if (state !is SetState.Idle) return RunScreen(control, onClose = control::close)
-    val open = editor
+    val open = timer
     if (open != null) {
-        val back = { editor = null; control.quiet() }
+        val back = { if (details) details = false else timer = null; control.quiet() }
         BackHandler(onBack = back)
-        return EditorScreen(open, repo, control, voices, back)
+        return if (details) EditorScreen(open, repo, control, voices, back) else TimerScreen(open, repo, control, onDetails = { details = true }, onBack = back)
+    }
+    routine?.let {
+        val back = { routine = null }
+        BackHandler(onBack = back)
+        return RoutineScreen(it, repo, back)
     }
     BackHandler(tab != 0) { tab = 0 }
     Column(Modifier.fillMaxSize().background(Color(Theme.tokens.background))) {
         Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
             saved.SaveableStateProvider(tab) {
                 when (tab) {
-                    0 -> ExercisesScreen(repo, control) { editor = it }
+                    0 -> TimersScreen(repo, control, openTimer = { timer = it }, openRoutine = { routine = it })
                     1 -> SoundsScreen(repo, control, voices)
                     else -> SettingsScreen(repo)
                 }
             }
         }
-        TabBar(listOf(stringResource(R.string.tab_exercises), stringResource(R.string.tab_sounds), stringResource(R.string.tab_settings)), tab) { tab = it; control.quiet() }
+        TabBar(listOf(stringResource(R.string.tab_timers), stringResource(R.string.tab_sounds), stringResource(R.string.tab_settings)), tab) { tab = it; control.quiet() }
     }
 }
 

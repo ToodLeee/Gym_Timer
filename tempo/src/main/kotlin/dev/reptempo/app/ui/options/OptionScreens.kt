@@ -67,6 +67,7 @@ private val meanings = listOf(
     Page(stringResource(R.string.tab_settings)) {
         OptionCard(Icons.Clock, stringResource(R.string.group_set), 1, settingOptions.filter { it.group == OptionGroup.SET }, s, repo::setSettings)
         OptionCard(Icons.Phone, stringResource(R.string.group_during), 2, settingOptions.filter { it.group == OptionGroup.DURING }, s, repo::setSettings)
+        OptionCard(Icons.More, stringResource(R.string.group_exercises), 1, settingOptions.filter { it.group == OptionGroup.EXERCISES }, s, repo::setSettings)
         OptionCard(Icons.Palette, stringResource(R.string.group_design), 3, settingOptions.filter { it.group == OptionGroup.DESIGN }, s, repo::setSettings)
         TextAction(stringResource(R.string.reset_all), { asking = true }, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp), Color(Theme.tokens.danger))
     }

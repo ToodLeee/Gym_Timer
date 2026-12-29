@@ -11,7 +11,7 @@ private fun starts(
     fun half(seconds: Double) = (seconds * 2).toInt()
     val (lower, lift) = if (move == FirstMove.LOWER) first to last else last to first
     return Exercise(id, name, group, move, half(lower.second), half(hold?.second ?: 0.0), half(lift.second), half(count),
-        lower.first, hold?.first ?: Word.HOLD, lift.first)
+        lower.first, hold?.first ?: Word.HOLD, lift.first, endless = true)
 }
 
 private fun down(id: String, name: String, group: Group, first: Pair<Word, Double>, hold: Pair<Word, Double>?, last: Pair<Word, Double>, count: Double) =

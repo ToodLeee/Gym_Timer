@@ -1,5 +1,6 @@
 package dev.reptempo.app.play
 
+import dev.reptempo.app.counted
 import dev.reptempo.app.domain.*
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -38,7 +39,7 @@ class MixerTest {
         assertEquals(peak(turn, s), peak(turn, s.copy(beatVolume = 10))); assertEquals(peak(beat, s), peak(beat, s.copy(signalVolume = 10)))
     }
 
-    @Test fun everyExerciseMixes() = catalog.forEach { e ->
+    @Test fun everyExerciseMixes() = counted.forEach { e ->
         setSections(e.copy(reps = 3), s.copy(countdownSec = 5)) { 0 }.forEach { sec -> assertTrue(mix(sec, s, null).all { abs(it.toInt()) < 32_000 }, e.name) } }
 
     @Test fun findsTheTestVoice() {

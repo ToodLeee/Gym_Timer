@@ -5,10 +5,11 @@ import kotlin.test.*
 class CatalogTest {
     @Test fun fortyExercises() {
         assertEquals(40, catalog.size); assertEquals(40, catalog.map { it.id }.toSet().size); assertEquals(40, catalog.map { it.name }.toSet().size)
-        assertEquals(listOf(8, 5, 7, 13, 4, 3), Group.entries.map { g -> catalog.count { it.group == g } })
+        assertEquals(listOf(8, 5, 7, 13, 4, 3, 0), Group.entries.map { g -> catalog.count { it.group == g } })
     }
     @Test fun everyRepLastsFourToSevenSeconds() = catalog.forEach { assertTrue(it.repMs in 4000..7000, it.name) }
     @Test fun loweringIsNeverFasterThanLifting() = catalog.forEach { assertTrue(it.lower >= it.lift, it.name) }
+    @Test fun allRunUntilYouStop() = assertTrue(catalog.all { it.endless })
     @Test fun allCatalogExercisesCanBeSaved() = catalog.forEach { assertEquals(emptyList(), problems(it), it.name) }
 
     @Test fun benchPress() {

@@ -1,11 +1,12 @@
 package dev.reptempo.app.ui
 
+import dev.reptempo.app.counted
 import dev.reptempo.app.domain.*
 import kotlin.test.*
 
 class TextTest {
     private val s = Settings()
-    private fun e(id: String) = catalog.first { it.id == id }
+    private fun e(id: String) = counted.first { it.id == id }
     private val bench = e("bench-press")
 
     @Test fun summaries() {
@@ -37,5 +38,5 @@ class TextTest {
     @Test fun endless() = assertEquals("Endless", runText(bench.copy(endless = true), s, 500 + 7000).repLine)
 
     /** Every moment of every exercise has a text. */
-    @Test fun neverFails() = catalog.forEach { e -> for (endless in listOf(true, false)) for (ms in 0..70_000 step 250) runText(e.copy(endless = endless), s, ms) }
+    @Test fun neverFails() = counted.forEach { e -> for (endless in listOf(true, false)) for (ms in 0..70_000 step 250) runText(e.copy(endless = endless), s, ms) }
 }

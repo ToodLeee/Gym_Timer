@@ -24,6 +24,6 @@ class OptionsTest {
     }
 
     @Test fun defaults() = assertEquals(
-        listOf("Follows the weight", "Medium", "Every 0.5 s", "on", "50 %", "100 %", "10 s", "8 reps", "60 min", "Turned down", "on", "on", "on", "Night"),
+        listOf("Follows the weight", "Medium", "Every 0.5 s", "on", "50 %", "100 %", "10 s", "60 min", "Turned down", "on", "on", "on", "Tiles", "Night"),
         (soundOptions(emptyList()) + settingOptions).map { it.choices[it.read(Settings())] })
 }

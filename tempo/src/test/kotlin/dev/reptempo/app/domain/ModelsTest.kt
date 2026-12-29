@@ -6,6 +6,15 @@ import kotlin.test.*
 class ModelsTest {
     private val bench = catalog.first()
 
+    @Test fun theCounterFirstTurnsCountingOn() {
+        val e = bench.stepReps(1); assertFalse(e.endless); assertEquals(8, e.reps)
+        assertEquals(9, e.stepReps(1).reps); assertEquals(1, e.copy(reps = 1).stepReps(-1).reps); assertEquals(30, e.copy(reps = 30).stepReps(1).reps)
+    }
+    @Test fun orderAndTimes() = catalog.forEach { e ->
+        assertEquals(e.phases().map { it.stage }, e.order.filter { e.time(it) > 0 }, e.name)
+        e.order.forEach { assertEquals(7, e.with(it, 7).time(it)); assertEquals(e, e.with(it, e.time(it))) }
+    }
+
     @Test fun emptyJsonIsTheDefault() = assertEquals(Settings(), Json.decodeFromString<Settings>("{}"))
     @Test fun searchFindsEveryNameOfAnExercise() {
         fun found(text: String) = catalog.filter { it.isFoundBy(text) }.map { it.id }

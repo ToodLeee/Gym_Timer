@@ -3,7 +3,11 @@ package dev.reptempo.app.domain
 import dev.shared.design.Design
 import kotlinx.serialization.Serializable
 
-enum class Group { CHEST, SHOULDERS, BACK, LEGS, ARMS, CORE }
+enum class Group { CHEST, SHOULDERS, BACK, LEGS, ARMS, CORE, OTHER }
+/** How the lists show the exercises. */
+enum class ExerciseView { TILES, LIST }
+/** The four parts of the Timers tab. */
+enum class Mode { CUSTOM, ROUTINES, FAVORITES, ALL }
 enum class FirstMove { LOWER, LIFT }
 /** Without a voice always BEEPS. */
 enum class Cues { BEEPS, VOICE, BOTH }
@@ -30,15 +34,27 @@ enum class Music { TURNED_DOWN, UNCHANGED }
     /** Percent, 10 to 100. */
     val beatVolume: Int = 50, val signalVolume: Int = 100,
     val countdownSec: Int = 10,
-    /** What a new exercise starts with. Later changes don't affect it. */
-    val newEndless: Boolean = false, val newReps: Int = 8,
     /** Null: never. */
     val endlessLimitMin: Int? = 60, val music: Music = Music.TURNED_DOWN,
     val screenOn: Boolean = true, val headphoneButton: Boolean = true, val stopWhenUnplugged: Boolean = true,
-    val design: Design = Design.NIGHT, val lastExerciseId: String? = null,
+    val design: Design = Design.NIGHT, val exerciseView: ExerciseView = ExerciseView.TILES, val lastExerciseId: String? = null,
     // Used only once a voice exists.
     val cues: Cues = Cues.BEEPS, val voice: String? = null, val sayNumbers: Boolean = true, val voiceVolume: Int = 100,
 )
+
+/** The timer without an exercise. A set runs it like any other one. */
+const val CUSTOM_ID = "custom"
+val CUSTOM = Exercise(CUSTOM_ID, "Custom", Group.OTHER, FirstMove.LOWER, 6, 2, 4, 2, Word.DOWN, Word.HOLD, Word.UP, endless = true)
+
+@Serializable data class Routine(val id: String, val name: String, val exerciseIds: List<String> = emptyList())
+
+@Serializable data class Lists(
+    val favorites: List<String> = emptyList(), val routines: List<Routine> = emptyList(),
+    val custom: Exercise = CUSTOM, val mode: Mode = Mode.CUSTOM, val routineId: String? = null,
+) {
+    /** The one used last, or the first one. */
+    val shownRoutine: Routine? get() = routines.find { it.id == routineId } ?: routines.firstOrNull()
+}
 
 val PHASE = 1..20
 val HOLD = 0..20
@@ -46,6 +62,16 @@ val REPS = 1..30
 const val NAME_MAX = 40
 
 val Exercise.repMs: Int get() = (lower + hold + lift + count) * 500
+
+/** The four phases as they come in a rep, also a hold of 0. */
+val Exercise.order: List<Stage> get() =
+    if (firstMove == FirstMove.LOWER) listOf(Stage.LOWER, Stage.HOLD, Stage.LIFT, Stage.COUNT) else listOf(Stage.LIFT, Stage.HOLD, Stage.LOWER, Stage.COUNT)
+fun rangeOf(stage: Stage): IntRange = if (stage == Stage.HOLD) HOLD else PHASE
+fun Exercise.time(stage: Stage): Int = when (stage) { Stage.LOWER -> lower; Stage.HOLD -> hold; Stage.LIFT -> lift; else -> count }
+fun Exercise.with(stage: Stage, time: Int): Exercise = when (stage) { Stage.LOWER -> copy(lower = time); Stage.HOLD -> copy(hold = time); Stage.LIFT -> copy(lift = time); else -> copy(count = time) }
+
+/** Touching the counter of an endless exercise first only turns counting on, with the number it shows. */
+fun Exercise.stepReps(by: Int): Exercise = if (endless) copy(endless = false) else copy(reps = (reps + by).coerceIn(REPS))
 
 /** Empty when it can be saved. */
 fun problems(e: Exercise): List<String> = buildList {

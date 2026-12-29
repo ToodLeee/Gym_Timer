@@ -1,14 +1,15 @@
 package dev.reptempo.app.domain
 
+import dev.reptempo.app.counted
 import dev.reptempo.app.domain.Sound.*
 import kotlin.test.*
 
 class TimelineTest {
     private val clip = { say: Say -> if (say is Say.Cue) 450 else 700 }
-    private val bench = catalog.first { it.id == "bench-press" }
-    private val pullUp = catalog.first { it.id == "pull-up" }
-    private val pushUp = catalog.first { it.id == "push-up" }
-    private val squat = catalog.first { it.id == "back-squat" }
+    private val bench = counted.first { it.id == "bench-press" }
+    private val pullUp = counted.first { it.id == "pull-up" }
+    private val pushUp = counted.first { it.id == "push-up" }
+    private val squat = counted.first { it.id == "back-squat" }
     private val voice = Settings(cues = Cues.BOTH, voice = "test")
 
     private fun sections(e: Exercise, s: Settings = Settings()) = setSections(e, s, clip).toList()
@@ -46,7 +47,7 @@ class TimelineTest {
         beeps.values.forEach { assertEquals(1, it.notes().size, "$it") }
         assertEquals(3, beeps.values.map { it.hz }.toSet().size)
         assertTrue(beeps.values.all { it.lengthMs(clip) >= 4 * Sound.Beat(660.0).lengthMs(clip) })
-        catalog.forEach { e -> turns(rep(1, e)).forEach { (_, move, hz) -> assertEquals(beeps[move]!!.hz, hz, e.name) } }
+        counted.forEach { e -> turns(rep(1, e)).forEach { (_, move, hz) -> assertEquals(beeps[move]!!.hz, hz, e.name) } }
     }
 
     @Test fun allMeaningsSoundDifferent() {
@@ -79,7 +80,7 @@ class TimelineTest {
         assertEquals(5000, r.events.last().atMs); assertIs<SetDone>(r.events.last().sound)
     }
 
-    @Test fun version1NeverSpeaks() = catalog.forEach { e ->
+    @Test fun version1NeverSpeaks() = counted.forEach { e ->
         assertTrue(setSections(e, Settings(cues = Cues.BOTH), clip).none { sec -> sec.events.any { it.sound is Spoken } }) }
 
     @Test fun endlessNeverCounts() {
@@ -94,7 +95,7 @@ class TimelineTest {
         assertEquals(1000, setSections(bench.copy(endless = true), Settings(endlessLimitMin = null), clip).take(1000).count())
     }
 
-    @Test fun noSignalIsEverLost() = catalog.forEach { e ->
+    @Test fun noSignalIsEverLost() = counted.forEach { e ->
         for (p in Pitch.entries) for (b in Beat.entries) for (hold in listOf(e.hold, 0, 1)) {
             val changed = e.copy(hold = hold, lower = if (hold == 1) 1 else e.lower, lift = if (hold == 1) 1 else e.lift)
             sections(changed, Settings(pitch = p, beat = b)).drop(2).forEach { sec ->

@@ -17,14 +17,14 @@ private val SIGNAL = Tokens(
     background = 0xFFF4F5F7, card = 0xFFFFFFFF, text = 0xFF14171C, quietText = 0xFF5B6470,
     main = 0xFF14171C, onMain = 0xFFFFFFFF, switchOn = 0xFF0B7A4B, danger = 0xFFB42318,
     group1 = 0xFF1746C9, group2 = 0xFF4A32C2, group3 = 0xFF9A2A0A,
-    phases = listOf(0xFF1F5EFF, 0xFFD4380D, 0xFF6B4EE6, 0xFFE3E6EB), onPhases = listOf(0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFF14171C),
+    phases = listOf(0xFFD4380D, 0xFF6B4EE6, 0xFF1F5EFF, 0xFFE3E6EB), onPhases = listOf(0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFF14171C),
     activeBackground = 0xFFFFFFFF, activeText = 0xFF14171C, activeQuiet = 0xFF5B6470, action = 0xFFD4380D, onAction = 0xFFFFFFFF)
 
 private val NIGHT = Tokens(
     background = 0xFF0D0F12, card = 0xFF171A1F, text = 0xFFF2F4F7, quietText = 0xFFA3ABB8,
     main = 0xFFFFB020, onMain = 0xFF14110A, switchOn = 0xFFFFB020, danger = 0xFFFF8A80,
     group1 = 0xFF5CC8FF, group2 = 0xFFB8A6FF, group3 = 0xFFFFB020,
-    phases = listOf(0xFF5CC8FF, 0xFFFFB020, 0xFFB8A6FF, 0xFF2A2F37), onPhases = listOf(0xFF0D0F12, 0xFF14110A, 0xFF0D0F12, 0xFFF2F4F7),
+    phases = listOf(0xFFFFB020, 0xFFB8A6FF, 0xFF5CC8FF, 0xFF2A2F37), onPhases = listOf(0xFF14110A, 0xFF0D0F12, 0xFF0D0F12, 0xFFF2F4F7),
     activeBackground = 0xFFFFB020, activeText = 0xFF14110A, activeQuiet = 0xFF4A3606, action = 0xFF14110A, onAction = 0xFFFFB020)
 
 private val DECO = Tokens(

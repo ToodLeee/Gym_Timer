@@ -1,5 +1,6 @@
 package dev.reptempo.app.play
 
+import dev.reptempo.app.counted
 import dev.reptempo.app.domain.*
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -45,7 +46,7 @@ class TonesTest {
         fun write(name: String, section: Section) = File(dir, "$name.wav").writeBytes(wav(mix(section, s, null)))
         Meaning.entries.forEachIndexed { i, m -> soundsOf(m, s).let { e -> write("${i + 1} ${m.name.lowercase()}", Section(e.last().atMs + 900, e)) } }
         for (id in listOf("bench-press", "pull-up")) {
-            val sections = setSections(catalog.first { it.id == id }.copy(reps = 4), s.copy(countdownSec = 5)) { 0 }.toList()
+            val sections = setSections(counted.first { it.id == id }.copy(reps = 4), s.copy(countdownSec = 5)) { 0 }.toList()
             var at = 0
             val events = sections.flatMap { sec -> sec.events.map { it.copy(atMs = it.atMs + at) }.also { at += sec.lengthMs } }
             write("set $id", Section(at, events))

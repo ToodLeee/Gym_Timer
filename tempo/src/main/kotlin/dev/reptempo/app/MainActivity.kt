@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
     private val app get() = application as App
     private val askForNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed -> if (allowed) app.service.notifyAgain() }
 
-    /** The exercise in the editor, for the headphone button. */
+    /** The timer on the screen, for the headphone button. */
     private var openExercise: String? = null
 
     private val phone = phoneListener { app.control.phoneRings() }
@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
         return !asked.getBoolean("askedForNotifications", false).also { asked.edit().putBoolean("askedForNotifications", true).apply() }
     }
 
-    /** The one just finished, else the one in the editor, else the last used one. */
+    /** The one just finished, else the one on the screen, else the last used one. */
     private fun exerciseToStart() = (app.control.state.value as? SetState.Ended)?.exercise?.id ?: openExercise ?: app.repo.lastUsed().id
 
     override fun onStop() {

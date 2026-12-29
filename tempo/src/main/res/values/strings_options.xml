@@ -20,6 +20,7 @@
     <string name="mean_set_done_how">short melody</string>
     <string name="group_set">Set</string>
     <string name="group_during">During a set</string>
+    <string name="group_exercises">Show exercises as</string>
     <string name="group_design">Design</string>
     <string name="reset_all">Reset all settings</string>
     <string name="reset_all_title">Reset all settings?</string>

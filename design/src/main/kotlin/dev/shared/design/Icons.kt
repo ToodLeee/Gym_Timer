@@ -8,6 +8,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
+private const val STAR = "M12 3.500l2.600 5.400 5.900 0.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-0.800z"
+
 /** Line icons on a 24 by 24 grid, as in the drawings. */
 object Icons {
     val Add = icon("M12 5v14M5 12h14")
@@ -23,6 +25,9 @@ object Icons {
     val Palette = icon("M12 4a8 8 0 1 0 0 16c1.500 0 1.800-1 1.500-2c-.500-1.800.500-3 2-3h2.500c1.300 0 2-1 2-3a8 8 0 0 0-8-8")
     val Repeat = icon("M5 11a7 7 0 0 1 12-4l2 2M19 4.500V9h-4.500M19 13a7 7 0 0 1-12 4l-2-2M5 19.500V15h4.500")
     val More = icon("M5 7h14M5 12h14M5 17h9")
+    val Check = icon("M5 12.500l4.500 4.500L19 7.500")
+    val Star = icon(STAR)
+    val StarFilled = icon(STAR, filled = true)
     val Play = icon("M8 5.500v13l10.500-6.500z", filled = true)
     val Stop = icon("M6 6h12v12H6z", filled = true)
 

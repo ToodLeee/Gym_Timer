@@ -1,11 +1,10 @@
 package dev.reptempo.app.ui.options
 
 import dev.reptempo.app.domain.*
-import dev.reptempo.app.ui.reps
 import dev.shared.design.Design
 
 enum class Kind { PICK, SWITCH, PERCENT, CHOICE }
-enum class OptionGroup { BEEPS, VOLUME, VOICE, SET, DURING, DESIGN }
+enum class OptionGroup { BEEPS, VOLUME, VOICE, SET, DURING, EXERCISES, DESIGN }
 
 /** One row in Sounds or Settings. A new option needs one more line below, nothing else. */
 data class Option(
@@ -43,12 +42,11 @@ fun soundOptions(voices: List<VoiceInfo>): List<Option> = listOf(
 
 val settingOptions: List<Option> = listOf(
     Option("Countdown", OptionGroup.SET, Kind.PICK, countdowns.map { "$it s" }, { countdowns.indexOf(it.countdownSec).coerceAtLeast(0) }, { s, i -> s.copy(countdownSec = countdowns[i]) }),
-    Option("New exercise starts with", OptionGroup.SET, Kind.PICK, listOf("Endless") + REPS.map(::reps), { if (it.newEndless) 0 else it.newReps },
-        { s, i -> if (i == 0) s.copy(newEndless = true) else s.copy(newEndless = false, newReps = i) }),
     Option("Endless stops after", OptionGroup.SET, Kind.PICK, limits.map { if (it == null) "Never" else "$it min" }, { limits.indexOf(it.endlessLimitMin).coerceAtLeast(0) }, { s, i -> s.copy(endlessLimitMin = limits[i]) }),
     Option("Music", OptionGroup.DURING, Kind.PICK, listOf("Turned down", "Unchanged"), { it.music.ordinal }, { s, i -> s.copy(music = Music.entries[i]) }),
     switch("Screen stays on", OptionGroup.DURING, { it.screenOn }) { s, on -> s.copy(screenOn = on) },
     switch("Headphone button", OptionGroup.DURING, { it.headphoneButton }) { s, on -> s.copy(headphoneButton = on) },
     switch("Stop when unplugged", OptionGroup.DURING, { it.stopWhenUnplugged }) { s, on -> s.copy(stopWhenUnplugged = on) },
+    Option("Show exercises as", OptionGroup.EXERCISES, Kind.CHOICE, listOf("Tiles", "List"), { it.exerciseView.ordinal }, { s, i -> s.copy(exerciseView = ExerciseView.entries[i]) }),
     Option("Design", OptionGroup.DESIGN, Kind.CHOICE, listOf("Signal", "Night", "Deco"), { it.design.ordinal }, { s, i -> s.copy(design = Design.entries[i]) }),
 )
