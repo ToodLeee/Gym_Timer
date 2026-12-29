@@ -35,7 +35,8 @@ class TextTest {
         assertEquals("Done in 0.5 s", runText(bench, s, 10_500 + 42_000 + 4900).below)
         assertEquals(RunText(null, "Done", null, "Rep 8 of 8"), runText(bench, s, 10_500 + 42_000 + 5000))
     }
-    @Test fun endless() = assertEquals("Endless", runText(bench.copy(endless = true), s, 500 + 7000).repLine)
+    @Test fun endless() = assertEquals("Endless", runText(bench.copy(endless = true), s, 10_500 + 7000).repLine)
+    @Test fun endlessCountdown() = assertEquals(RunText("Get ready", "7", "Then: down", "Endless"), runText(bench.copy(endless = true), s, 3500))
 
     /** Every moment of every exercise has a text. */
     @Test fun neverFails() = counted.forEach { e -> for (endless in listOf(true, false)) for (ms in 0..70_000 step 250) runText(e.copy(endless = endless), s, ms) }

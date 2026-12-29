@@ -86,12 +86,13 @@ class TimelineTest {
     @Test fun endlessNeverCounts() {
         val s = setSections(bench.copy(endless = true), Settings(), clip).take(50).toList()
         assertTrue(s.all { sec -> sec.events.none { it.sound is Bells } })
-        assertEquals(500, s[0].lengthMs); assertEquals(6000, s[1].lengthMs)
+        assertEquals(listOf(500, 10_000, 6000, 6000), s.take(4).map { it.lengthMs })
+        assertEquals(sections(bench).take(2), s.take(2))   // the same countdown as in a counted set
     }
 
     @Test fun endlessLimit() {
         val s = sections(bench.copy(endless = true), Settings(endlessLimitMin = 15))
-        assertEquals(1 + 150 + 1, s.size); assertEquals(1500, s.last().lengthMs); assertIs<SetDone>(s.last().events.single().sound)
+        assertEquals(2 + 150 + 1, s.size); assertEquals(1500, s.last().lengthMs); assertIs<SetDone>(s.last().events.single().sound)
         assertEquals(1000, setSections(bench.copy(endless = true), Settings(endlessLimitMin = null), clip).take(1000).count())
     }
 

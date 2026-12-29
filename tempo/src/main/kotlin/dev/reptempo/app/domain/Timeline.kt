@@ -44,15 +44,13 @@ fun setSections(exercise: Exercise, s: Settings, clipMs: (Say) -> Int): Sequence
     val write = Writer(e, s, clipMs)
     return sequence {
         yield(Section(LEAD_IN_MS, emptyList()))
+        yield(write.countdown())
         if (e.endless) {
             val reps = endlessReps(e, s)
             var n = 0L
             while (reps == null || n++ < reps) yield(write.rep(null))
             yield(write.closing())
-        } else {
-            yield(write.countdown())
-            for (n in 1..e.reps) yield(write.rep(n))
-        }
+        } else for (n in 1..e.reps) yield(write.rep(n))
     }
 }
 
@@ -202,17 +200,16 @@ private class Writer(val e: Exercise, val s: Settings, val clipMs: (Say) -> Int)
 data class Progress(val stage: Stage, val leftMs: Int, val next: Stage?, val rep: Int?, val repMs: Int, val height: Float)
 
 fun progressAt(e: Exercise, s: Settings, ms: Int): Progress {
-    val endless = e.endless
     val first = e.phases().first()
     var at = ms - LEAD_IN_MS
-    if (at < 0) return Progress(Stage.LEAD_IN, -at, if (endless) first.stage else Stage.COUNTDOWN, null, 0, first.from)
-    if (endless) {
-        val limit = endlessReps(e, s)
-        return if (limit != null && at / e.repMs >= limit) ended(e) else inRep(e.phases(), at % e.repMs, null, last = false)
-    }
+    if (at < 0) return Progress(Stage.LEAD_IN, -at, Stage.COUNTDOWN, null, 0, first.from)
     val countdown = s.countdownSec * 1000
     if (at < countdown) return Progress(Stage.COUNTDOWN, countdown - at, first.stage, null, 0, first.from)
     at -= countdown
+    if (e.endless) {
+        val limit = endlessReps(e, s)
+        return if (limit != null && at / e.repMs >= limit) ended(e) else inRep(e.phases(), at % e.repMs, null, last = false)
+    }
     for (rep in 1..e.reps) {
         val phases = e.phases(rep)
         val length = phases.sumOf { it.lengthMs }

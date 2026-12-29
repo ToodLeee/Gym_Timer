@@ -54,8 +54,8 @@ class LiveSetControlTest {
 
     @Test fun stopDuringTheMelodyOfAnEndlessSet() {
         repo.save(repo.find("dip")!!.copy(endless = true)); repo.setSettings(Settings(endlessLimitMin = 15))
-        val c = started("dip"); player.ms = 500 + 15 * 60_000 - 100; c.stop(); assertEnded(c, false)
-        c.start("dip"); service.ready!!(); player.ms = 500 + 15 * 60_000 + 700; c.stop(); assertEnded(c, true)
+        val c = started("dip"); player.ms = 10_500 + 15 * 60_000 - 100; c.stop(); assertEnded(c, false)
+        c.start("dip"); service.ready!!(); player.ms = 10_500 + 15 * 60_000 + 700; c.stop(); assertEnded(c, true)
     }
 
     @Test fun startDuringASet() {

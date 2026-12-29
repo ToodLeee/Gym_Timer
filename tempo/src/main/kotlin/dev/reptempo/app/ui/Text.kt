@@ -66,7 +66,7 @@ fun runText(e: Exercise, s: Settings, ms: Int): RunText {
     }
     val first = e.phases().first().stage
     return when (p.stage) {
-        Stage.LEAD_IN -> if (e.endless) RunText(null, "Ready", "Then: ${word(first).lowercase()}", repLine) else RunText("Get ready", "${s.countdownSec}", "Then: ${word(first).lowercase()}", repLine)
+        Stage.LEAD_IN -> RunText("Get ready", "${s.countdownSec}", "Then: ${word(first).lowercase()}", repLine)
         Stage.COUNTDOWN -> RunText("Get ready", "${(p.leftMs + 999) / 1000}", "Then: ${word(first).lowercase()}", repLine)
         Stage.ENDED -> RunText(null, "Done", null, repLine)
         else -> RunText(null, word(p.stage), "${beforeTime(word(p.next))} in ${half((p.leftMs + 499) / 500)} s", repLine)

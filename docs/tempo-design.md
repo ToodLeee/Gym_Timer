@@ -82,7 +82,7 @@ three quick ticks, rep done
 4. Three quick ticks close each rep. When two reps are left you hear two bells instead, and before the final one a single bell.
 5. At your target three rising tones end the set, and the app stops.
 
-**Endless mode** has no rep target and no countdown. The beat starts at once and runs until you stop it or the time limit from Settings is reached, so you can join at any signal. The app can’t know when you joined. It therefore doesn’t count and never rings the bells.
+**Endless mode** has no rep target. After the same countdown the beat runs until you stop it or the time limit from Settings is reached, so you can join at any signal. The app can’t know when you joined. It therefore doesn’t count and never rings the bells.
 
 **When a rep takes longer than the beat,** finish it at your own speed and ignore the sound. You can rejoin at the next signal. If this happens often, turn on *Extra push time*: the last three reps of a counted set then get 0.5 or 1 second more for the lift.
 
@@ -218,7 +218,7 @@ The app has three tabs: Timers, Sounds and Settings. These four screens carry a 
 - **Timers:** Custom, Routines, Favorites and All, see `superpowers/specs/2026-12-29-timers-design.md`. This replaced the exercise list in the pictures below.
 - **Tempo editor:** opens from an exercise with *Name, words and sounds*. One sentence sums up the timing. The bar shows how long each phase takes compared with the others. *Hear one rep* plays your setting straight away. At the bottom you choose between a counted set and endless.
 - **Running set:** the current cue is readable from the bench. The line draws the path of the weight, with a dot for every beep. Stop is the largest button. After the last rep the screen says “Done” and offers Again and Close.
-- **Countdown:** ten seconds to settle in, with the first cue already named. Endless mode skips this screen and shows “Endless” where the running set shows the rep number.
+- **Countdown:** ten seconds to settle in, with the first cue already named. Endless mode shows “Endless” where a counted set shows the rep number.
 
 All eighteen screens are on the [design canvas](https://claude.ai/artifact/FgSxTNa8tjKcTJgRzNvNge), where you can zoom in and comment.
 
@@ -275,7 +275,7 @@ Each change here plays a short example.
 
 | Option | Choices | Default |
 | --- | --- | --- |
-| Countdown before a counted set | 5, 10, 15, 20, 30 s | 10 s |
+| Countdown before a set | 5, 10, 15, 20, 30 s | 10 s |
 | Endless stops after | 15, 30, 60 min, never | 60 min |
 | Music during a set | turned down, unchanged | turned down |
 | Screen stays on during a set | on, off | on |
@@ -329,9 +329,9 @@ The implementation plan builds on these decisions.
 | --- | --- |
 | Sound of version 1 | Beeps only, one clear sound per meaning. One beep per motion, without any slide in pitch; the soft beat follows the weight |
 | Voices | After version 1. The app is prepared; a voice only needs its files added |
-| Start of a counted set | 10 seconds of countdown |
+| Start of a set | 10 seconds of countdown, also in endless mode since 29 December 2026 |
 | Last two reps | Two bells, then one bell, only in a counted set |
-| Endless mode | Starts at once, no counting, join at any time |
+| Endless mode | No counting, join at any time |
 | Language of the words | English |
 | Extra push time in the last reps | Off, can be turned on per exercise |
 | Exercises | The 40 in the tables |

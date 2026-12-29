@@ -25,9 +25,11 @@ class ProgressTest {
     }
     @Test fun endless() {
         val e = bench.copy(endless = true)
-        val p = progressAt(e, s, 500 + 6000 + 2600)
+        val p = progressAt(e, s, inRep(2, 2600))
         assertEquals(Stage.HOLD, p.stage); assertNull(p.rep)
-        assertEquals(Stage.ENDED, progressAt(e, s.copy(endlessLimitMin = 15), 500 + 900_000).stage)
+        assertEquals(Stage.ENDED, progressAt(e, s.copy(endlessLimitMin = 15), 10_500 + 900_000).stage)
+        assertNotEquals(Stage.ENDED, progressAt(e, s.copy(endlessLimitMin = 15), 10_500 + 899_999).stage)   // the limit counts from the first rep
+        for (ms in listOf(0, 3500, 10_499)) assertEquals(progressAt(bench, s, ms), progressAt(e, s, ms))
     }
     @Test fun finishedReps() {
         assertEquals(0, repsDone(bench, s, 4000)); assertEquals(0, repsDone(bench, s, inRep(1, 4900)))

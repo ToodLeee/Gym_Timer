@@ -42,7 +42,7 @@ import dev.shared.design.*
     val progress = remember(e, s) { derivedStateOf { progressAt(e, s, ms.intValue) } }
     val stage by remember(e, s) { derivedStateOf { progress.value.stage } }
     val rep by remember(e, s) { derivedStateOf { progress.value.rep } }
-    val counting = stage == Stage.COUNTDOWN || stage == Stage.LEAD_IN && !e.endless
+    val counting = stage == Stage.COUNTDOWN || stage == Stage.LEAD_IN
     var asking by remember { mutableStateOf(false) }
     val careful = afterAMoment()
     BackHandler { asking = true }
