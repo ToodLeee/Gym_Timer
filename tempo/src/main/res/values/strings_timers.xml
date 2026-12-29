@@ -15,6 +15,7 @@
     <string name="delete">Delete</string>
     <string name="delete_title">Delete this exercise?</string>
     <string name="delete_text">“%1$s” is gone for good.</string>
+    <string name="clear_search">Clear search</string>
     <string name="group_other">Other</string>
     <string name="mode_custom">Custom</string>
     <string name="mode_routines">Routines</string>

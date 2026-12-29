@@ -1,13 +1,14 @@
 # Rep Tempo: implementation plan
 
-> **What was built differently (28 December 2026)**
+> **What was built differently (28 and 29 December 2026)**
 >
 > - **Sounds:** one clear beep per motion, without a slide in pitch. The beat between them follows the weight; *Falling* was added as a fourth choice. The table in `tempo-design.md` is up to date; the pictures in `screens/` still name the old sounds.
 > - **Project:** `Gym_Timer` itself is the project folder, and version 1 is on the branch `version-1` instead of one branch per task.
 > - **Left out because nothing needed them:** navigation-compose, `FakeSetControl` and the sound test screen.
 > - **Added:** the `WAKE_LOCK` permission, so that the beat goes on with the screen off, and `close()` and `quiet()` in `SetControl`.
 > - **Sideways:** the status bar is hidden during a set.
-> - **Reps:** every exercise has its own reps and set type. *New exercise starts with* is about new ones only, so no null for "as in Settings".
+> - **Reps:** every exercise has its own reps and set type. Everything runs until you stop, unless you set a number.
+> - **Timers tab:** a custom timer, routines, favorites and tiles replaced the exercise list on 29 December.
 > - **Headphones:** pause and stop only ever end a set. The first play after a pause is ignored, because earbuds send it when they are put back in.
 > - **Count-in:** three double beeps, because a single one sounded almost like hold.
 > - **Release:** `assembleRelease` is shrunk and reads the key from `keystore.properties`; without that file it is signed like a debug version.

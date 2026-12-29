@@ -14,6 +14,7 @@ Approved on 29 December 2026 from a clickable draft.
 - **Favorites:** a star on every tile and row.
 - **All:** every exercise with search and muscle groups.
 - **Tiles or list:** tiles show the curve and the times in the colors of the phases. The choice is in Settings.
+- The timer used last has a filled play button. The headphone button starts it, unless another timer is open.
 - Play starts. A tap anywhere else opens the exercise in the same timer. From there, *Name, words and sounds* leads to the full editor.
 
 ## Approaches

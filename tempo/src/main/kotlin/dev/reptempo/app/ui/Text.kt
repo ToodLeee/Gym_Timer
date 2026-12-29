@@ -31,10 +31,6 @@ fun Exercise.wordOf(stage: Stage): Word? = when (stage) {
 fun cueLine(e: Exercise): String =
     e.phases().filter { it.stage != Stage.COUNT }.joinToString(" · ") { "${e.wordOf(it.stage)!!.small} ${half(it.lengthMs / 500)}" }
 
-/** "8 reps", "6 s per rep", "48 s" */
-fun facts(e: Exercise): List<String> =
-    listOf(if (e.endless) "Endless" else reps(e.reps), "${duration(e.repMs)} per rep") + listOfNotNull(setMs(e)?.let(::duration))
-
 private val numbers = listOf("One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve")
 
 /** Not "in in 1 s". */

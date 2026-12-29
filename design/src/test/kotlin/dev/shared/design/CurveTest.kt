@@ -8,6 +8,6 @@ class CurveTest {
     @Test fun aPointMovesOnlyItsOwnPart() { assertEquals(7, dragged(parts, 0, 5, 2, 14)); assertEquals(1, dragged(parts, 1, 2, -1, 14)) }
     @Test fun nothingBelowTheShortestTime() { assertEquals(1, dragged(parts, 0, 5, -9, 14)); assertEquals(0, dragged(parts, 1, 2, -9, 14)) }
     @Test fun nothingBeyondTheEdge() = assertEquals(7, dragged(parts, 0, 5, 9, 14))
-    @Test fun thereIsAlwaysRoomToDrag() = (4..80).forEach { assertTrue(curveSteps(it) >= it + 2) }
+    @Test fun thereIsAlwaysRoomToDrag() = (4..80).forEach { assertTrue(curveSteps(it) >= it + 6) }
     @Test fun nothingBeyondTheLongestTime() = assertEquals(20, dragged(parts, 0, 19, 5, 40))
 }

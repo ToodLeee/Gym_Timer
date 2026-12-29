@@ -16,7 +16,6 @@ object Icons {
     val Remove = icon("M5 12h14")
     val Back = icon("M15 5l-7 7 7 7")
     val Close = icon("M6 6l12 12M18 6L6 18")
-    val Search = icon("M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L20 20")
     val Clock = icon("M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 8v4l3 2")
     val Headphones = icon("M5 18v-6a7 7 0 0 1 14 0v6M5 14h3v5H5zM16 14h3v5h-3z")
     val Pulse = icon("M3 12h4l2.5-7 4 14 2.5-7h5")

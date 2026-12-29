@@ -25,8 +25,8 @@ class TextTest {
         assertEquals("Leg day", nameToSave("  ", "Leg day"))
     }
     @Test fun lines() {
-        assertEquals("down 2.5 · rest 1 · press 1.5", cueLine(bench)); assertEquals(listOf("8 reps", "6 s per rep", "48 s"), facts(bench))
-        assertEquals(listOf("Endless", "6 s per rep"), facts(bench.copy(endless = true))); assertEquals("1 min 12.5 s", duration(72_500))
+        assertEquals("down 2.5 · rest 1 · press 1.5", cueLine(bench))
+        assertEquals("1 min 12.5 s", duration(72_500))
     }
     @Test fun countdown() = assertEquals(RunText("Get ready", "7", "Then: down", "8 reps · 48 s"), runText(bench, s, 3500))
     @Test fun running() {

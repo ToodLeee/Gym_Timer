@@ -31,12 +31,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -47,8 +51,8 @@ data class CurvePart(val kind: Int, val length: Int, val range: IntRange, val fr
 /** For lines and text. The color of the count block is too faint for them. */
 @Composable internal fun phaseColor(kind: Int) = Color(Theme.tokens.run { if (kind == 3) quietText else phases[kind] })
 
-/** The width in steps. Never less than a usual rep, so that short and long reps look different, and always some room to drag. */
-internal fun curveSteps(total: Int) = maxOf(14, total + 2)
+/** The width in steps. Never less than a usual rep, so that short and long reps look different, and always three seconds of room to drag. */
+internal fun curveSteps(total: Int) = maxOf(14, total + 6)
 
 /** What dragging a point by [steps] makes of part [i], as long as everything fits into [width] steps. */
 internal fun dragged(parts: List<CurvePart>, i: Int, start: Int, steps: Int, width: Int): Int {
@@ -158,39 +162,49 @@ class PhaseStep(val kind: Int, val word: String, val time: String, val less: Str
         Icon(if (on) Icons.StarFilled else Icons.Star, label, Modifier.size(22.dp), Color(if (on) Theme.tokens.group3 else Theme.tokens.quietText))
     }
 
-/** An exercise with its curve. [times] in the order of [parts], [line] is read aloud instead of them. */
+/** Smaller, if the widest of [texts] needs more than [width]. */
+@Composable private fun TextStyle.fitting(texts: List<AnnotatedString>, width: Dp): TextStyle {
+    val measurer = rememberTextMeasurer()
+    val needed = texts.maxOf { measurer.measure(it, this, softWrap = false).size.width }
+    // Some margin: a word that fits exactly can still break.
+    val room = with(LocalDensity.current) { (width - 3.dp).toPx() }
+    return if (needed <= room) this else copy(fontSize = fontSize * (room / needed).coerceAtLeast(0.6f))
+}
+
+/** An exercise with its curve, one of two side by side. [times] in the order of [parts], [line] is read aloud instead of them. [last]: used last. */
 @Composable fun ExerciseTile(
-    name: String, parts: List<CurvePart>, times: List<String>, line: String, extra: String?, star: Boolean, starLabel: String, play: String,
+    name: String, parts: List<CurvePart>, times: List<String>, line: String, extra: String?, last: Boolean, star: Boolean, starLabel: String, play: String,
     modifier: Modifier, onPlay: () -> Unit, onStar: (Boolean) -> Unit, onClick: () -> Unit, onLongClick: () -> Unit,
 ) {
     val look = Theme.look
     val colors = parts.map { phaseColor(it.kind) }
+    /** Half of the column without its margins, the gap and the margins of the tile. */
+    val room = ((columnWidth() - 32 - 10) / 2 - 20).dp
     Column(modifier.surface(look.card, Color(Theme.tokens.card), if (look.deco) BorderStroke(1.5.dp, look.outline) else null)
         .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick).padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 12.dp), Arrangement.SpaceBetween) {
         Row(Modifier.fillMaxWidth()) {
-            Words(name, Modifier.weight(1f).padding(top = 12.dp), size = 17, display = true, maxLines = 3)
+            Text(name, Modifier.weight(1f).padding(top = 12.dp), style = wordStyle(17f, FontWeight.Bold, true).fitting(name.split(' ').map(::AnnotatedString), room - 48.dp), maxLines = 3, overflow = TextOverflow.Ellipsis)
             StarKey(star, starLabel, onStar)
         }
         Column {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 Canvas(Modifier.weight(1f).height(46.dp)) { line(parts, colors, parts.sumOf { it.length }, 4.dp.toPx(), 4.dp.toPx()) }
-                PlayKey(play, onPlay)
+                PlayKey(play, last, onPlay)
             }
             // Must stay on one line, even with a large font.
-            val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(columnWidth() / 360f))) {
-                Text(buildAnnotatedString {
-                    times.forEachIndexed { i, time -> if (i > 0) append("\u2002"); withStyle(SpanStyle(colors[i])) { append(time) } }
-                    if (extra != null) append("\u2002$extra")
-                }, Modifier.padding(top = 6.dp).clearAndSetSemantics { contentDescription = line }, style = wordStyle(14f, FontWeight.ExtraBold, false), maxLines = 1, softWrap = false)
+            val text = buildAnnotatedString {
+                times.forEachIndexed { i, time -> if (i > 0) append("\u2002"); withStyle(SpanStyle(colors[i])) { append(time) } }
+                if (extra != null) append("\u2002$extra")
             }
+            Text(text, Modifier.padding(top = 6.dp).clearAndSetSemantics { contentDescription = line }, style = wordStyle(14f, FontWeight.ExtraBold, false).fitting(listOf(text), room), maxLines = 1, softWrap = false)
         }
     }
 }
 
-@Composable internal fun PlayKey(label: String, onClick: () -> Unit) =
-    Box(Modifier.size(48.dp).clip(Theme.look.pill).background(Theme.look.field).clickable(role = Role.Button, onClick = onClick), Alignment.Center) {
-        Icon(Icons.Play, label, Modifier.size(18.dp), Theme.look.playMark)
+/** [last]: this one was used last, so the headphone button starts it. */
+@Composable internal fun PlayKey(label: String, last: Boolean, onClick: () -> Unit) =
+    Box(Modifier.size(48.dp).clip(Theme.look.pill).background(if (last) Color(Theme.tokens.main) else Theme.look.field).clickable(role = Role.Button, onClick = onClick), Alignment.Center) {
+        Icon(Icons.Play, label, Modifier.size(18.dp), if (last) Color(Theme.tokens.onMain) else Theme.look.playMark)
     }
 
 /** One entry of a list to choose several from. */

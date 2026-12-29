@@ -213,10 +213,10 @@ Read the cues from left to right: that is their order in a rep. The words are wh
 
 ## Screens
 
-The app has three tabs: Exercises, Sounds and Settings. These four screens carry a workout. Colours, fonts and shapes are the ones from the alarm app, and you switch between Signal, Night and Deco in Settings.
+The app has three tabs: Timers, Sounds and Settings. These four screens carry a workout. Colours, fonts and shapes are the ones from the alarm app, and you switch between Signal, Night and Deco in Settings.
 
-- **Exercises:** your last exercise sits on top with a large Start button, so the next set is one tap away. Below it, filter by muscle group and start any other exercise directly. Tap its name to edit it.
-- **Tempo editor:** one sentence sums up the timing. The bar shows how long each phase takes compared with the others. *Hear one rep* plays your setting straight away. At the bottom you choose between a counted set and endless.
+- **Timers:** Custom, Routines, Favorites and All, see `superpowers/specs/2026-12-29-timers-design.md`. This replaced the exercise list in the pictures below.
+- **Tempo editor:** opens from an exercise with *Name, words and sounds*. One sentence sums up the timing. The bar shows how long each phase takes compared with the others. *Hear one rep* plays your setting straight away. At the bottom you choose between a counted set and endless.
 - **Running set:** the current cue is readable from the bench. The line draws the path of the weight, with a dot for every beep. Stop is the largest button. After the last rep the screen says “Done” and offers Again and Close.
 - **Countdown:** ten seconds to settle in, with the first cue already named. Endless mode skips this screen and shows “Endless” where the running set shows the rep number.
 
@@ -248,7 +248,7 @@ Everything can be changed in the app. A change counts from the next set. The opt
 | Hold time | 0 to 10 s in half-second steps | see the exercise tables |
 | First move | lower, lift | see the exercise tables |
 | Word shown for each phase | one of 22 words | see the exercise tables |
-| Set type | counted set, endless | counted set |
+| Set type | counted set, endless | endless |
 | Reps | 1 to 30, counted set only | 8, then your last value |
 | Extra push time in the last 3 reps | off, 0.5 s, 1 s | off |
 | Pitch, beat | as in Sounds, or its own value | as in Sounds |
@@ -276,12 +276,12 @@ Each change here plays a short example.
 | Option | Choices | Default |
 | --- | --- | --- |
 | Countdown before a counted set | 5, 10, 15, 20, 30 s | 10 s |
-| New exercise starts with | endless, or 1 to 30 reps | 8 reps |
 | Endless stops after | 15, 30, 60 min, never | 60 min |
 | Music during a set | turned down, unchanged | turned down |
 | Screen stays on during a set | on, off | on |
 | Headphone button starts and stops | on, off | on |
 | Stop when headphones are unplugged | on, off | on |
+| Show exercises as | tiles, list | tiles |
 | Design | Signal, Night, Deco | Night |
 
 *Reset all settings* resets Sounds and Settings. Your exercises stay as they are.

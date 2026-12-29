@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -51,7 +52,7 @@ import androidx.compose.ui.unit.dp
 
 /** Asks for a name. [onYes] gets it without spaces around it, and never an empty one. */
 @Composable fun NameDialog(title: String, label: String, max: Int, yes: String, no: String, onYes: (String) -> Unit, onClose: () -> Unit) {
-    var name by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     Popup(title, onClose, { if (name.isNotBlank()) TextAction(yes, { onYes(name.trim()); onClose() }) }, no) { NameField(label, name, max, Modifier.focusRequester(focus)) { name = it } }
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
     Popup(title, onClose, {}, close) { actions.forEach { (label, action) -> TextAction(label, { onClose(); action() }) } }
 
 /** One line of text, at most [max] characters. A full field takes no more; it doesn't lose its end instead. */
-@Composable fun NameField(label: String, value: String, max: Int, modifier: Modifier = Modifier, error: String? = null, onChange: (String) -> Unit) =
+/** [clear]: the label of a button that empties the field. */
+@Composable fun NameField(label: String, value: String, max: Int, modifier: Modifier = Modifier, error: String? = null, clear: String? = null, onChange: (String) -> Unit) =
     OutlinedTextField(value, { new -> new.replace("\n", "").let { if (it.length <= max || value.isEmpty()) onChange(it.take(max)) } }, modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true,
-        isError = error != null, supportingText = error?.let { { Text(it) } }, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences))
+        trailingIcon = clear?.takeIf { value.isNotEmpty() }?.let { { IconAction(Icons.Close, it, { onChange("") }) } }, isError = error != null, supportingText = error?.let { { Text(it) } }, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences))

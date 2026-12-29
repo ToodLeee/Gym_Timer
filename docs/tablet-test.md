@@ -1,6 +1,6 @@
 # Test on the tablet and the phone
 
-Everything here needs a real device, headphones and your ears. What an emulator can show is already tested: every screen, option and design, sets with the screen off, calls, timers and unplugging.
+Everything here needs a real device, headphones and your ears. What needs no ears or hands is already tested. On an emulator: every screen, option and design, calls, other timers and unplugging. On the Tab S10 FE: the Timers tab, headphone keys, the notification, and a 15-minute set with the screen off, which stayed exactly on time.
 
 ## Before you start
 

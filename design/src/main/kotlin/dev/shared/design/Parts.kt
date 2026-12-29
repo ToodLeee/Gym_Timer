@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -124,13 +123,10 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
         Words(text, size = 15, weight = FontWeight.Bold, color = color)
     }
 
-@Composable fun IconAction(icon: ImageVector, label: String, onClick: () -> Unit, filled: Boolean = false) {
-    val t = Theme.tokens
-    Box(Modifier.size(48.dp).clip(Theme.look.pill).background(if (filled) Color(t.main) else Color.Transparent)
-        .clickable(role = Role.Button, onClick = onClick), Alignment.Center) {
-        Icon(icon, label, Modifier.size(24.dp), if (filled) Color(t.onMain) else LocalContentColor.current)
+@Composable fun IconAction(icon: ImageVector, label: String, onClick: () -> Unit) =
+    Box(Modifier.size(48.dp).clip(Theme.look.pill).clickable(role = Role.Button, onClick = onClick), Alignment.Center) {
+        Icon(icon, label, Modifier.size(24.dp))
     }
-}
 
 /** [group]: 1 to 3, one of the colors for groups. */
 @Composable private fun GroupIcon(icon: ImageVector, group: Int) {
@@ -272,7 +268,7 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
 }
 
 /** One entry of a list: name, a quiet line, an optional small label, a star and a round play button. */
-@Composable fun ListRow(name: String, line: String, tag: String?, star: Boolean, starLabel: String, play: String, onPlay: () -> Unit, onStar: (Boolean) -> Unit, onClick: () -> Unit, onLongClick: () -> Unit) {
+@Composable fun ListRow(name: String, line: String, tag: String?, last: Boolean, star: Boolean, starLabel: String, play: String, onPlay: () -> Unit, onStar: (Boolean) -> Unit, onClick: () -> Unit, onLongClick: () -> Unit) {
     val look = Theme.look
     val t = Theme.tokens
     Row(Modifier.fillMaxWidth().surface(look.card, Color(t.card), if (look.deco) BorderStroke(1.5.dp, look.outline) else null)
@@ -284,7 +280,7 @@ internal fun Modifier.surface(shape: Shape, color: Color, border: BorderStroke? 
             if (tag != null) Words(tag, size = 12, weight = FontWeight.Bold, color = Color(t.group3))
         }
         StarKey(star, starLabel, onStar)
-        PlayKey(play, onPlay)
+        PlayKey(play, last, onPlay)
     }
 }
 
